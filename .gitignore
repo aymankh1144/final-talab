@@ -8,7 +8,8 @@ node_modules/
 npm-debug.log*
 *.log
 
-# Screenshots & local temp files
-screenshots/
+# Local root temp/screenshots only (never ignore public/assets/screenshots)
+/screenshots/
+*.psd
 .DS_Store
 Thumbs.db
