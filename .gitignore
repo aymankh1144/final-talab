@@ -9,5 +9,6 @@ npm-debug.log*
 *.log
 
 # Screenshots & local temp files
+/screenshots/
 .DS_Store
 Thumbs.db
