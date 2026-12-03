@@ -21,11 +21,8 @@ function renderNavbarHtml(activeSection) {
   <nav class="bg-white/95 backdrop-blur-md shadow-sm border-b border-zinc-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
       <a href="/" class="flex items-center gap-3 group" aria-label="طلباتك بلس - الرئيسية">
-        <div class="w-11 h-11 bg-[#ff661c] rounded-2xl flex-shrink-0 flex items-center justify-center overflow-hidden shadow-md group-hover:scale-105 transition-transform">
-          <img src="/assets/brand/talabatk.webp" alt="أيقونة طلباتك بلس" class="w-full h-full object-cover">
-        </div>
-        <div class="bg-[#4458a8] px-3 py-1.5 rounded-xl flex items-center shadow-sm">
-          <img src="/assets/brand/logo_main.webp" alt="طلباتك بلس" class="h-8 sm:h-9 w-auto object-contain">
+        <div class="w-12 h-12 bg-[#ff661c] rounded-2xl flex-shrink-0 flex items-center justify-center overflow-hidden shadow-md group-hover:scale-105 transition-transform">
+          <img src="/assets/brand/talabatk.webp" alt="طلباتك بلس" class="w-full h-full object-cover">
         </div>
       </a>
 
@@ -37,13 +34,17 @@ function renderNavbarHtml(activeSection) {
         <a href="/captain" class="${navLinkClass(isCaptain)}">بوابة الكباتن</a>
       </div>
 
-      <div class="hidden sm:flex items-center gap-2.5">
+      <div class="hidden sm:flex items-center gap-2">
+        <a href="/partner/join"
+           class="px-3.5 py-2.5 rounded-2xl border-2 border-zinc-200 text-zinc-700 hover:border-[#ff661c] hover:text-[#ff661c] font-bold text-sm transition-all">
+          انضم كشريك
+        </a>
         <a href="/captain/join"
-           class="px-4 py-2.5 rounded-2xl border-2 border-[#4458a8] text-[#4458a8] hover:bg-[#4458a8] hover:text-white font-bold text-sm transition-all">
+           class="px-3.5 py-2.5 rounded-2xl border-2 border-[#4458a8] text-[#4458a8] hover:bg-[#4458a8] hover:text-white font-bold text-sm transition-all">
           انضم ككابتن
         </a>
         <a href="/#download"
-           class="px-5 py-2.5 rounded-2xl bg-[#ff661c] hover:bg-[#e6520c] text-white font-bold text-sm shadow-md shadow-orange-500/20 transition-all">
+           class="px-4 py-2.5 rounded-2xl bg-[#ff661c] hover:bg-[#e6520c] text-white font-bold text-sm shadow-md shadow-orange-500/20 transition-all">
           حمّل التطبيق
         </a>
       </div>
@@ -65,9 +66,10 @@ function renderNavbarHtml(activeSection) {
         <a href="/captain" class="px-3 py-2 rounded-xl hover:bg-zinc-50 ${navLinkClass(isCaptain)}">بوابة الكباتن</a>
         <a href="/partner/join" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl hover:bg-zinc-50 text-[#4458a8] font-bold">انضم كمطعم ↗</a>
       </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-100">
-        <a href="/captain/join" class="text-center py-2.5 rounded-xl border-2 border-[#4458a8] text-[#4458a8] font-bold text-sm">انضم ككابتن</a>
-        <a href="/#download" class="text-center py-2.5 rounded-xl bg-[#ff661c] text-white font-bold text-sm">حمّل التطبيق</a>
+      <div class="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-100">
+        <a href="/partner/join" class="text-center py-2.5 rounded-xl border-2 border-zinc-200 text-zinc-700 font-bold text-xs">انضم كشريك</a>
+        <a href="/captain/join" class="text-center py-2.5 rounded-xl border-2 border-[#4458a8] text-[#4458a8] font-bold text-xs">انضم ككابتن</a>
+        <a href="/#download" class="text-center py-2.5 rounded-xl bg-[#ff661c] text-white font-bold text-xs">حمّل التطبيق</a>
       </div>
     </div>
   </nav>`;
@@ -80,10 +82,10 @@ function renderFooterHtml() {
       <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-zinc-800">
         <div class="space-y-4">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 bg-[#ff661c] rounded-2xl overflow-hidden flex-shrink-0">
+            <div class="w-14 h-14 bg-[#ff661c] rounded-2xl overflow-hidden flex-shrink-0 shadow-md">
               <img src="/assets/brand/talabatk.webp" alt="طلباتك بلس" class="w-full h-full object-cover">
             </div>
-            <img src="/assets/brand/logo_main.webp" alt="طلباتك بلس" class="h-11 w-auto object-contain">
+            <span class="text-xl font-bold text-white">طلباتك بلس</span>
           </div>
           <p class="text-zinc-400 text-sm leading-relaxed max-w-sm">
             منصة توصيل الطعام والمشتريات اليومية الأسرع داخل مدينة حلب. نربط الزبائن بأشهر المطاعم مع شبكة كباتن موثوقة.
@@ -123,8 +125,6 @@ function renderFooterHtml() {
                class="text-xs px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 transition-colors">Google Play</a>
             <a data-store="appStore" href="${DEFAULT_SOCIAL.appStoreUrl}" target="_blank" rel="noopener noreferrer"
                class="text-xs px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 transition-colors">App Store</a>
-            <a data-store="apk" href="${DEFAULT_SOCIAL.apkUrl}"
-               class="text-xs px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 transition-colors">تحميل APK</a>
           </div>
         </div>
       </div>
@@ -166,7 +166,6 @@ export function applySettingsToLinks(settings) {
     whatsappGroupBtn: sanitizeUrl(s.whatsappGroupUrl, DEFAULT_SOCIAL.whatsappGroupUrl),
     appStoreLink: sanitizeUrl(s.appStoreUrl, DEFAULT_SOCIAL.appStoreUrl),
     googlePlayLink: sanitizeUrl(s.googlePlayUrl, DEFAULT_SOCIAL.googlePlayUrl),
-    apkLink: sanitizeUrl(s.apkUrl, DEFAULT_SOCIAL.apkUrl),
   };
 
   for (const [id, href] of Object.entries(mapById)) {
@@ -179,9 +178,6 @@ export function applySettingsToLinks(settings) {
   });
   document.querySelectorAll("[data-store='googlePlay']").forEach((el) => {
     el.href = sanitizeUrl(s.googlePlayUrl, DEFAULT_SOCIAL.googlePlayUrl);
-  });
-  document.querySelectorAll("[data-store='apk']").forEach((el) => {
-    el.href = sanitizeUrl(s.apkUrl, DEFAULT_SOCIAL.apkUrl);
   });
 
   return s;

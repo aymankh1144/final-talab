@@ -124,68 +124,6 @@
           </div>
         </div>
 
-        <!-- الصورة الشخصية -->
-        <div class="space-y-2">
-          <label class="text-sm font-bold text-zinc-700 mr-1">الصورة الشخصية</label>
-          <div class="relative group">
-            <input type="file" name="profilePhoto" id="photoInput" accept="image/*" required
-                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-            <div class="w-full px-5 py-7 border-2 border-dashed border-zinc-200 rounded-2xl bg-zinc-50 text-center group-hover:border-[#ff661c] transition-all">
-              <svg class="mx-auto h-11 w-11 text-zinc-400 mb-2 group-hover:text-[#ff661c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-              <p class="text-zinc-500 text-sm">اضغط هنا لرفع الصورة الشخصية</p>
-              <div id="imagePreviewContainer" class="mt-4 hidden">
-                <img id="imagePreview" src="" alt="معاينة الصورة" class="mx-auto h-32 w-32 object-cover rounded-2xl border-2 border-[#ff661c] shadow-md">
-                <p id="fileNamePreview" class="text-[#ff661c] mt-2 font-bold text-xs"></p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- صور الهوية -->
-        <div class="space-y-3">
-          <label class="text-sm font-bold text-zinc-700 mr-1">صور الهوية الشخصية</label>
-          <div class="grid md:grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <p class="text-xs text-zinc-500 font-medium mr-1">الوجه الأمامي</p>
-              <div class="relative group">
-                <input type="file" name="idFront" id="idFrontInput" accept="image/*" required
-                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                <div class="w-full px-4 py-6 border-2 border-dashed border-zinc-200 rounded-2xl bg-zinc-50 text-center group-hover:border-[#ff661c] transition-all">
-                  <svg class="mx-auto h-8 w-8 text-zinc-400 mb-2 group-hover:text-[#ff661c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2"/>
-                  </svg>
-                  <p class="text-zinc-500 text-sm">الوجه الأمامي للهوية</p>
-                  <div id="idFrontPreviewContainer" class="mt-3 hidden">
-                    <img id="idFrontPreview" src="" alt="معاينة الوجه الأمامي" class="mx-auto h-24 w-full object-cover rounded-xl border-2 border-[#ff661c] shadow-sm">
-                    <p id="idFrontFileName" class="text-[#ff661c] mt-1 font-bold text-xs truncate"></p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <p class="text-xs text-zinc-500 font-medium mr-1">الوجه الخلفي</p>
-              <div class="relative group">
-                <input type="file" name="idBack" id="idBackInput" accept="image/*" required
-                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                <div class="w-full px-4 py-6 border-2 border-dashed border-zinc-200 rounded-2xl bg-zinc-50 text-center group-hover:border-[#ff661c] transition-all">
-                  <svg class="mx-auto h-8 w-8 text-zinc-400 mb-2 group-hover:text-[#ff661c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2"/>
-                  </svg>
-                  <p class="text-zinc-500 text-sm">الوجه الخلفي للهوية</p>
-                  <div id="idBackPreviewContainer" class="mt-3 hidden">
-                    <img id="idBackPreview" src="" alt="معاينة الوجه الخلفي" class="mx-auto h-24 w-full object-cover rounded-xl border-2 border-[#ff661c] shadow-sm">
-                    <p id="idBackFileName" class="text-[#ff661c] mt-1 font-bold text-xs truncate"></p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- تأكيد التأمين -->
         <label class="flex items-start gap-3 cursor-pointer group">
           <div class="relative mt-0.5">
@@ -195,7 +133,7 @@
             </svg>
           </div>
           <span class="text-zinc-600 text-sm leading-relaxed group-hover:text-zinc-900 transition-colors">
-            أؤكد قدرتي على تأمين مبلغ ٣٥٠ ألف ليرة للبوكس واللباس
+            أؤكد قدرتي على تأمين مبلغ <strong id="depositAmountText" class="text-zinc-900">350 ألف ليرة</strong> للبوكس واللباس
           </span>
         </label>
 

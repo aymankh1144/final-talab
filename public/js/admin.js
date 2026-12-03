@@ -85,7 +85,7 @@ function populateSettingsForm() {
   document.getElementById("instagramUrl").value = s.instagramUrl || "";
   document.getElementById("appStoreUrl").value = s.appStoreUrl || "";
   document.getElementById("googlePlayUrl").value = s.googlePlayUrl || "";
-  document.getElementById("apkUrl").value = s.apkUrl || "";
+  document.getElementById("captainDepositAmount").value = s.captainDepositAmount || "350 ألف ليرة";
   document.getElementById("telegramChatIds").value = Array.isArray(s.telegramChatIds)
     ? s.telegramChatIds.join("\n")
     : "";
@@ -462,7 +462,8 @@ function bindForms() {
           instagramUrl: document.getElementById("instagramUrl").value.trim(),
           appStoreUrl: document.getElementById("appStoreUrl").value.trim(),
           googlePlayUrl: document.getElementById("googlePlayUrl").value.trim(),
-          apkUrl: document.getElementById("apkUrl").value.trim(),
+          captainDepositAmount:
+            document.getElementById("captainDepositAmount").value.trim() || "350 ألف ليرة",
           telegramChatIds: parseLines("telegramChatIds"),
           partnerTelegramChatIds: parseLines("partnerTelegramChatIds"),
         },

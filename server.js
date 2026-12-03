@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS = {
   appStoreUrl: "",
   googlePlayUrl: "",
   apkUrl: "",
+  captainDepositAmount: "350 ألف ليرة",
   telegramChatIds: ["2024001342", "1927352258", "-1003849324453"],
   partnerTelegramChatIds: [],
   videos: [],
@@ -136,7 +137,7 @@ function createApp(options = {}) {
   app.get("/api/settings", async (req, res) => {
     try {
       const settings = await readJsonFile(settingsFile, DEFAULT_SETTINGS);
-      res.json(settings);
+      res.json({ ...DEFAULT_SETTINGS, ...settings });
     } catch (err) {
       console.error("Error reading settings:", err);
       res.status(500).json({ error: "Failed to read settings" });
@@ -208,15 +209,13 @@ function createApp(options = {}) {
     ]),
     async (req, res) => {
       try {
-        const { message } = req.body || {};
-        const photoFile = req.files?.["photo"]?.[0];
-        const idFrontFile = req.files?.["idFront"]?.[0];
-        const idBackFile = req.files?.["idBack"]?.[0];
+        const message =
+          typeof req.body?.message === "string" ? req.body.message.trim() : "";
 
-        if (!photoFile || !idFrontFile || !idBackFile) {
+        if (!message) {
           return res
             .status(400)
-            .json({ ok: false, description: "جميع الصور مطلوبة" });
+            .json({ ok: false, description: "بيانات الطلب مطلوبة." });
         }
 
         if (!botToken) {
@@ -233,6 +232,10 @@ function createApp(options = {}) {
           settings.telegramChatIds.length > 0
             ? settings.telegramChatIds
             : DEFAULT_SETTINGS.telegramChatIds;
+
+        const photoFile = req.files?.["photo"]?.[0];
+        const idFrontFile = req.files?.["idFront"]?.[0];
+        const idBackFile = req.files?.["idBack"]?.[0];
 
         async function sendPhoto(chatId, file, caption, parseMode) {
           const form = new FormData();
@@ -251,18 +254,34 @@ function createApp(options = {}) {
           return r.json();
         }
 
-        const sendPromises = chatIds.map(async (id) => {
-          const r1 = await sendPhoto(id, photoFile, message, "Markdown");
-          const r2 = await sendPhoto(
-            id,
-            idFrontFile,
-            "🪪 الوجه الأمامي للهوية",
+        async function sendText(chatId, text) {
+          const r = await fetchFn(
+            `https://api.telegram.org/bot${botToken}/sendMessage`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text,
+                parse_mode: "Markdown",
+              }),
+            },
           );
-          const r3 = await sendPhoto(id, idBackFile, "🪪 الوجه الخلفي للهوية");
-          return {
-            ok: Boolean(r1?.ok && r2?.ok && r3?.ok),
-            responses: [r1, r2, r3],
-          };
+          return r.json();
+        }
+
+        const sendPromises = chatIds.map(async (id) => {
+          if (photoFile && idFrontFile && idBackFile) {
+            const r1 = await sendPhoto(id, photoFile, message, "Markdown");
+            const r2 = await sendPhoto(id, idFrontFile, "🪪 الوجه الأمامي للهوية");
+            const r3 = await sendPhoto(id, idBackFile, "🪪 الوجه الخلفي للهوية");
+            return {
+              ok: Boolean(r1?.ok && r2?.ok && r3?.ok),
+              responses: [r1, r2, r3],
+            };
+          }
+          const r = await sendText(id, message);
+          return { ok: Boolean(r?.ok), responses: [r] };
         });
 
         const results = await Promise.all(sendPromises);

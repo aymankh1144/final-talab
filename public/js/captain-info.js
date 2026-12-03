@@ -1,27 +1,6 @@
 import { escapeHtml, extractYouTubeId, sanitizeUrl } from "./config.js";
 import { initLayout } from "./layout.js";
 
-let currentSlide = 1;
-let slideInterval = null;
-
-function startSlider() {
-  clearInterval(slideInterval);
-  slideInterval = setInterval(() => {
-    const slide1 = document.getElementById("slide1");
-    const slide2 = document.getElementById("slide2");
-    if (!slide1 || !slide2) return;
-    if (currentSlide === 1) {
-      slide1.style.opacity = "0";
-      slide2.style.opacity = "1";
-      currentSlide = 2;
-    } else {
-      slide1.style.opacity = "1";
-      slide2.style.opacity = "0";
-      currentSlide = 1;
-    }
-  }, 5000);
-}
-
 function renderVideos(videoUrls) {
   const container = document.getElementById("videosContainer");
   if (!container) return;
@@ -63,15 +42,6 @@ function renderVideos(videoUrls) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  startSlider();
   const settings = await initLayout({ activeSection: "captain", showFloatingWhatsapp: true });
   renderVideos(settings?.videos || []);
-});
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    clearInterval(slideInterval);
-  } else {
-    startSlider();
-  }
 });

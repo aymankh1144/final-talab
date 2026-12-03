@@ -35,21 +35,6 @@ const MOCKUP_SCREENS = [
   },
 ];
 
-const FOOD_TICKER_ITEMS = [
-  { src: "/assets/food/food-12.webp", alt: "برغر طازج" },
-  { src: "/assets/food/food-11.webp", alt: "بيتزا ساخنة" },
-  { src: "/assets/food/food-1.webp", alt: "شاورما" },
-  { src: "/assets/food/food-2.webp", alt: "دجاج مقلي" },
-  { src: "/assets/food/food-3.webp", alt: "حلويات وكيك" },
-  { src: "/assets/food/food-4.webp", alt: "فلافل" },
-  { src: "/assets/food/food-5.webp", alt: "معجنات ومناقيش" },
-  { src: "/assets/food/food-7.webp", alt: "وجبات شرقية" },
-  { src: "/assets/restaurants/chicken-house.webp", alt: "تشكن هاوس" },
-  { src: "/assets/restaurants/zakour.webp", alt: "مجمع زكور" },
-  { src: "/assets/restaurants/abo-koko.webp", alt: "فطائر أبو كوكو" },
-  { src: "/assets/restaurants/barakat.webp", alt: "بروستد بركات" },
-];
-
 let toastTimer = null;
 function showToast(message) {
   const el = document.getElementById("toastBanner");
@@ -109,57 +94,64 @@ function initPhoneMockups() {
 }
 
 function renderOffers(offers) {
-  const grid = document.getElementById("offersGrid");
-  if (!grid) return;
+  const track = document.getElementById("offersTrack");
+  const viewport = document.getElementById("offersViewport");
+  const carousel = document.getElementById("offersCarousel");
+  if (!track || !viewport) return;
 
   if (!Array.isArray(offers) || offers.length === 0) {
-    grid.innerHTML = `
-      <div class="col-span-full text-center py-10 bg-white rounded-3xl border border-zinc-200 text-zinc-500">
+    track.innerHTML = `
+      <div class="w-full text-center py-10 px-6 text-zinc-500" dir="rtl">
         ترقّب عروض طلباتك بلس الجديدة قريباً!
       </div>`;
     return;
   }
 
-  grid.innerHTML = offers
-    .map((offer) => {
-      const isBlue = offer.highlightColor === "blue";
-      const accentBg = isBlue
-        ? "from-[#4458a8] to-[#2e3c78]"
-        : "from-[#ff661c] to-[#e04f09]";
-      const tagClass = isBlue
-        ? "bg-blue-50 text-[#4458a8]"
-        : "bg-orange-50 text-[#ff661c]";
-      const promoHtml = offer.promoCode
-        ? `<button type="button" data-copy-code="${escapeHtml(offer.promoCode)}"
-                   class="w-full mt-2 py-2.5 px-3 rounded-xl border border-dashed border-zinc-300 hover:border-[#ff661c] bg-zinc-50 hover:bg-orange-50/50 flex items-center justify-between text-xs font-bold text-zinc-700 transition-colors">
-             <span>انسخ الكود: <strong class="text-[#ff661c] tracking-wider">${escapeHtml(offer.promoCode)}</strong></span>
-             <span class="text-zinc-400">نسخ</span>
-           </button>`
-        : "";
+  const cardMarkup = (offer) => {
+    const isBlue = offer.highlightColor === "blue";
+    const borderTone = isBlue ? "border-[#4458a8]/35" : "border-[#ff661c]/45";
+    const badgeBg = isBlue
+      ? "from-[#4458a8] to-[#2e3c78]"
+      : "from-[#ff661c] to-[#e04f09]";
+    const tagClass = isBlue
+      ? "bg-blue-50 text-[#4458a8]"
+      : "bg-orange-50 text-[#ff661c]";
+    const promoHtml = offer.promoCode
+      ? `<button type="button" data-copy-code="${escapeHtml(offer.promoCode)}"
+                 class="w-full mt-2 py-2.5 px-3 rounded-xl border border-dashed border-zinc-300 hover:border-[#ff661c] bg-zinc-50 hover:bg-orange-50/60 flex items-center justify-between text-xs font-bold text-zinc-700 transition-colors">
+           <span>انسخ الكود: <strong class="text-[#ff661c] tracking-wider" dir="ltr">${escapeHtml(offer.promoCode)}</strong></span>
+           <span class="text-zinc-500">نسخ</span>
+         </button>`
+      : "";
 
-      return `
-        <article class="bg-white rounded-3xl border border-zinc-200/80 shadow-sm hover:shadow-xl transition-all p-5 flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-block px-3.5 py-1.5 rounded-2xl bg-gradient-to-l ${accentBg} text-white font-bold text-sm shadow-sm">
-                ${escapeHtml(offer.badge)}
-              </span>
-              ${
-                offer.tag
-                  ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${tagClass}">${escapeHtml(offer.tag)}</span>`
-                  : ""
-              }
-            </div>
-            <h3 class="text-lg font-bold text-zinc-900 leading-snug">${escapeHtml(offer.title)}</h3>
-            <p class="text-sm text-zinc-600 leading-relaxed">${escapeHtml(offer.subtitle || "")}</p>
+    return `
+      <article dir="rtl" class="w-[300px] sm:w-[340px] flex-shrink-0 bg-white rounded-3xl border-2 ${borderTone} shadow-sm hover:shadow-md transition-shadow p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-3 text-right">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-block px-3.5 py-1.5 rounded-2xl bg-gradient-to-l ${badgeBg} text-white font-bold text-sm shadow-sm">
+              ${escapeHtml(offer.badge)}
+            </span>
+            ${
+              offer.tag
+                ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${tagClass}">${escapeHtml(offer.tag)}</span>`
+                : ""
+            }
           </div>
-          ${promoHtml}
-        </article>`;
-    })
-    .join("");
+          <h3 class="text-lg font-bold text-zinc-900 leading-snug">${escapeHtml(offer.title)}</h3>
+          <p class="text-sm text-zinc-600 leading-relaxed line-clamp-2">${escapeHtml(offer.subtitle || "")}</p>
+        </div>
+        ${promoHtml}
+      </article>`;
+  };
 
-  grid.querySelectorAll("[data-copy-code]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
+  // Duplicate list (at least 2x) for seamless continuous marquee
+  const repeated = offers.length < 3 ? [...offers, ...offers, ...offers, ...offers] : [...offers, ...offers];
+  track.innerHTML = repeated.map(cardMarkup).join("");
+
+  track.querySelectorAll("[data-copy-code]").forEach((btn) => {
+    btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
       const code = btn.getAttribute("data-copy-code");
       try {
         await navigator.clipboard.writeText(code);
@@ -169,6 +161,69 @@ function renderOffers(offers) {
       }
     });
   });
+
+  let offset = 0;
+  let lastTs = null;
+  let isPaused = false;
+  let isDragging = false;
+  let startX = 0;
+  let startOffset = 0;
+  const speedPxPerSec = 48;
+
+  const getLoopWidth = () => {
+    const half = track.scrollWidth / 2;
+    return half > 0 ? half : 1;
+  };
+
+  const wrapOffset = (val) => {
+    const base = getLoopWidth();
+    let wrapped = val % base;
+    if (wrapped > 0) wrapped -= base;
+    return wrapped;
+  };
+
+  const renderPosition = () => {
+    track.style.transform = `translate3d(${offset}px, 0, 0)`;
+  };
+
+  const step = (ts) => {
+    if (lastTs !== null && !isPaused && !isDragging) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      offset = wrapOffset(offset - speedPxPerSec * dt);
+      renderPosition();
+    }
+    lastTs = ts;
+    requestAnimationFrame(step);
+  };
+
+  viewport.addEventListener("pointerdown", (e) => {
+    isDragging = true;
+    startX = e.clientX;
+    startOffset = offset;
+    viewport.setPointerCapture?.(e.pointerId);
+  });
+
+  viewport.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const delta = e.clientX - startX;
+    offset = wrapOffset(startOffset + delta);
+    renderPosition();
+  });
+
+  const stopDrag = () => {
+    isDragging = false;
+  };
+
+  viewport.addEventListener("pointerup", stopDrag);
+  viewport.addEventListener("pointercancel", stopDrag);
+  carousel?.addEventListener("mouseenter", () => {
+    isPaused = true;
+  });
+  carousel?.addEventListener("mouseleave", () => {
+    isPaused = false;
+  });
+
+  requestAnimationFrame(step);
 }
 
 function initVideoLightbox() {
@@ -248,21 +303,14 @@ function initTutorials(videos) {
 }
 
 function renderRestaurants(restaurants) {
-  const ticker = document.getElementById("restaurantsTicker");
-  if (ticker) {
-    const items = [...FOOD_TICKER_ITEMS, ...FOOD_TICKER_ITEMS];
-    ticker.innerHTML = items
-      .map(
-        (item) =>
-          `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy" class="h-24 w-24 sm:h-28 sm:w-28 object-cover rounded-2xl border-2 border-[#ff661c]/40 bg-white p-1 flex-shrink-0 shadow-sm">`,
-      )
-      .join("");
-  }
-
   const grid = document.getElementById("restaurantsGrid");
   if (!grid) return;
 
-  if (!Array.isArray(restaurants) || restaurants.length === 0) {
+  const withLogos = Array.isArray(restaurants)
+    ? restaurants.filter((rest) => sanitizeUrl(rest?.logo, ""))
+    : [];
+
+  if (withLogos.length === 0) {
     grid.innerHTML = `
       <div class="col-span-full text-center py-10 bg-white rounded-3xl border border-zinc-200 text-zinc-500">
         سيتم إضافة قائمة المطاعم الشريكة قريباً.
@@ -270,36 +318,14 @@ function renderRestaurants(restaurants) {
     return;
   }
 
-  grid.innerHTML = restaurants
+  grid.innerHTML = withLogos
     .map((rest) => {
       const safeLogo = sanitizeUrl(rest.logo, "");
-      const logoMarkup = safeLogo
-        ? `<img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(rest.name)}" loading="lazy" class="w-16 h-16 rounded-2xl object-contain bg-zinc-50 border border-zinc-200 p-1.5 flex-shrink-0">`
-        : `<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#4458a8] to-[#ff661c] text-white flex items-center justify-center flex-shrink-0 shadow-inner" aria-hidden="true">
-             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h18M5 7h14l-1 13H6L5 7zm4 4v5m6-5v5"/>
-             </svg>
-           </div>`;
-
+      const altText = escapeHtml(rest.name || "شريك طلباتك بلس");
       return `
-        <article class="bg-white rounded-3xl p-5 border border-zinc-200/80 shadow-sm hover:shadow-lg transition-all flex items-center gap-4">
-          ${logoMarkup}
-          <div class="min-w-0 flex-1 space-y-1 text-right">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-bold text-zinc-900 text-base truncate">${escapeHtml(rest.name)}</h3>
-              ${
-                rest.featured
-                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-[#ff661c] flex-shrink-0">موصى به</span>`
-                  : ""
-              }
-            </div>
-            <p class="text-xs text-zinc-500 truncate">${escapeHtml(rest.category || "")}</p>
-            <div class="flex items-center gap-3 text-[11px] text-zinc-500 pt-1">
-              <span>📍 ${escapeHtml(rest.area || "حلب")}</span>
-              ${rest.prepTime ? `<span>⏱ ${escapeHtml(rest.prepTime)}</span>` : ""}
-            </div>
-          </div>
-        </article>`;
+        <div class="bg-white rounded-3xl p-6 border border-zinc-200/80 shadow-sm hover:shadow-lg transition-all flex items-center justify-center h-36" title="${altText}">
+          <img src="${escapeHtml(safeLogo)}" alt="${altText}" loading="lazy" class="max-h-24 w-auto object-contain">
+        </div>`;
     })
     .join("");
 }

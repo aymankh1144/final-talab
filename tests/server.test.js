@@ -187,12 +187,42 @@ test("server routes, host-based routing, auth guards, content CRUD, and safe Tel
   assert.equal(partnerNoBot.status, 503);
   assert.equal(partnerNoBot.json.ok, false);
 
-  // 8. Driver join missing files returns 400
-  const driverMissingFiles = await request(server, {
+  // 8. Driver join accepts text-only message (without photo uploads) and rejects empty message
+  const driverMissingMessage = await request(server, {
     method: "POST",
     urlPath: "/api/join",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: "hello" }),
+    body: JSON.stringify({ message: "" }),
   });
-  assert.equal(driverMissingFiles.status, 400);
+  assert.equal(driverMissingMessage.status, 400);
+
+  const driverNoBot = await request(server, {
+    method: "POST",
+    urlPath: "/api/join",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "طلب انضمام كابتن" }),
+  });
+  assert.equal(driverNoBot.status, 503);
+  assert.equal(driverNoBot.json.ok, false);
+
+  // 9. Settings include captainDepositAmount and allow updating it from dashboard
+  const initialSettings = await request(server, { urlPath: "/api/settings" });
+  assert.equal(initialSettings.status, 200);
+  assert.equal(typeof initialSettings.json.captainDepositAmount, "string");
+  assert.ok(initialSettings.json.captainDepositAmount.length > 0);
+
+  const updateDeposit = await request(server, {
+    method: "POST",
+    urlPath: "/api/settings",
+    headers: {
+      "Content-Type": "application/json",
+      "x-admin-password": "test-secret-password",
+    },
+    body: JSON.stringify({ captainDepositAmount: "500 ألف ليرة" }),
+  });
+  assert.equal(updateDeposit.status, 200);
+
+  const updatedSettings = await request(server, { urlPath: "/api/settings" });
+  assert.equal(updatedSettings.status, 200);
+  assert.equal(updatedSettings.json.captainDepositAmount, "500 ألف ليرة");
 });
