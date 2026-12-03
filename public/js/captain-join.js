@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       `📱 *الجوال:* ${formData.get("phone")}\n` +
       `🎂 *العمر:* ${formData.get("age")}\n` +
       `🆔 *الرقم الوطني:* ${formData.get("nationalId")}\n` +
+      `🏙️ *المحافظة:* ${formData.get("governorate")}\n` +
       `📍 *العنوان:* ${formData.get("address")}\n` +
       `🎓 *مستوى الدراسة:* ${formData.get("educationLevel")}\n` +
       `👀 *ملاحظات:* ${formData.get("note") || "لا يوجد"}\n` +

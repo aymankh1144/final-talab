@@ -129,8 +129,16 @@ function renderFooterHtml() {
         </div>
       </div>
 
-      <div class="pt-6 text-center text-xs sm:text-sm text-zinc-400">
-        © 2026 طلباتك بلس (Talabatuk Plus). جميع الحقوق محفوظة.
+      <div class="pt-6 text-center text-xs sm:text-sm text-zinc-400 space-y-1.5">
+        <p>© 2026 طلباتك بلس (Talabatuk Plus). جميع الحقوق محفوظة.</p>
+        <p class="text-xs text-zinc-400">
+          تصميم وتطوير:
+          <a href="https://t.me/Mohammad_Ayman_Kh" target="_blank" rel="noopener noreferrer"
+             dir="ltr"
+             class="inline-flex items-center gap-1 text-[#ff661c] hover:text-orange-300 font-semibold transition-colors underline-offset-4 hover:underline">
+            @Mohammad_Ayman_Kh
+          </a>
+        </p>
       </div>
     </div>
   </footer>`;
