@@ -1,0 +1,82 @@
+[
+  {
+    "id": "rest-chicken-house",
+    "name": "تشكن هاوس",
+    "category": "بروستد • كريسبي • وجبات سريعة",
+    "area": "حلب",
+    "prepTime": "25 دقيقة",
+    "logo": "/assets/restaurants/chicken-house.webp",
+    "featured": true,
+    "active": true
+  },
+  {
+    "id": "rest-zakour",
+    "name": "مجمع زكور",
+    "category": "فروج • بروستد • شاورما",
+    "area": "حلب",
+    "prepTime": "25 دقيقة",
+    "logo": "/assets/restaurants/zakour.webp",
+    "featured": true,
+    "active": true
+  },
+  {
+    "id": "rest-abo-koko",
+    "name": "فطائر أبو كوكو",
+    "category": "فطائر • معجنات • مناقيش",
+    "area": "حلب",
+    "prepTime": "20 دقيقة",
+    "logo": "/assets/restaurants/abo-koko.webp",
+    "featured": true,
+    "active": true
+  },
+  {
+    "id": "rest-barakat",
+    "name": "بروستد بركات",
+    "category": "بروستد • شاورما • سندويش",
+    "area": "حلب",
+    "prepTime": "25 دقيقة",
+    "logo": "/assets/restaurants/barakat.webp",
+    "featured": true,
+    "active": true
+  },
+  {
+    "id": "rest-mr-doner",
+    "name": "مستر دونر",
+    "category": "شاورما • غربي • برغر",
+    "area": "حلب الجديدة",
+    "prepTime": "28 دقيقة",
+    "logo": "",
+    "featured": true,
+    "active": true
+  },
+  {
+    "id": "rest-fararejo",
+    "name": "فراريجو",
+    "category": "فروج مشوي • بروستد • شاورما",
+    "area": "الجميلية",
+    "prepTime": "24 دقيقة",
+    "logo": "",
+    "featured": false,
+    "active": true
+  },
+  {
+    "id": "rest-chicken-hut",
+    "name": "تشيكن هت",
+    "category": "بروستد • غربي • شاورما",
+    "area": "الجميلية",
+    "prepTime": "35 دقيقة",
+    "logo": "",
+    "featured": false,
+    "active": true
+  },
+  {
+    "id": "rest-shuaibiyat",
+    "name": "شعيبيات إدلب أريحا",
+    "category": "حلويات • شعبيات",
+    "area": "الموكامبو",
+    "prepTime": "10 دقائق",
+    "logo": "",
+    "featured": false,
+    "active": true
+  }
+]

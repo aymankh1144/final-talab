@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>انضم كمطعم أو متجر شريك - طلباتك بلس</title>
+  <meta name="description" content="سجّل مطعمك أو متجرك في طلباتك بلس ووسّع مبيعاتك في مدينة حلب مع شبكة توصيل احترافية.">
+  <link rel="icon" type="image/webp" href="/assets/brand/talabatk.webp">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/captain.css">
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 py-10 sm:py-14 px-4">
+    <div class="max-w-2xl mx-auto form-container p-6 sm:p-10 border border-zinc-100">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <span class="inline-block bg-orange-100 text-[#ff661c] px-4 py-1 rounded-full text-xs font-bold mb-2">بوابة الشركاء والمطاعم</span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900">انضم كمطعم أو متجر شريك</h1>
+          <p class="text-zinc-500 text-sm sm:text-base mt-1">أدخل بيانات مطعمك وسيتواصل معك فريق التفعيل خلال 24 ساعة</p>
+        </div>
+        <a href="/" class="text-sm text-zinc-500 hover:text-[#ff661c] transition-colors flex items-center gap-1.5">
+          <span>العودة للرئيسية</span>
+          <span>←</span>
+        </a>
+      </div>
+
+      <form id="partnerForm" class="space-y-5">
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-zinc-700 mr-1" for="restaurantName">اسم المطعم / المتجر</label>
+            <input id="restaurantName" name="restaurantName" type="text" required placeholder="مثال: مطعم ومشويات..."
+                   class="w-full px-4 py-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl transition-all">
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-zinc-700 mr-1" for="ownerName">اسم المسؤول</label>
+            <input id="ownerName" name="ownerName" type="text" required placeholder="الاسم الكامل..."
+                   class="w-full px-4 py-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl transition-all">
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-zinc-700 mr-1" for="partnerPhone">رقم الجوال / الواتساب</label>
+            <input id="partnerPhone" name="phone" type="tel" required placeholder="09xxxxxxxx" dir="ltr"
+                   class="w-full px-4 py-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl transition-all text-left">
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-zinc-700 mr-1" for="partnerArea">المنطقة في حلب</label>
+            <input id="partnerArea" name="area" type="text" required placeholder="الجميلية، الموكامبو، حلب الجديدة..."
+                   class="w-full px-4 py-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl transition-all">
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-sm font-bold text-zinc-700 mr-1" for="businessType">نوع النشاط</label>
+          <select id="businessType" name="businessType" required
+                  class="w-full px-4 py-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl transition-all cursor-pointer">
+            <option value="مطعم وجبات سريعة / بروستد وشاورما">مطعم وجبات سريعة / بروستد وشاورما</option>
+            <option value="مطعم مأكولات شرقية ومشويات">مطعم مأكولات شرقية ومشويات</option>
+            <option value="حلويات ومعجنات">حلويات ومعجنات</option>
+            <option value="كافيه ومشروبات">كافيه ومشروبات</option>
+            <option value="متجر غذائي / سوبرماركت">متجر غذائي / سوبرماركت</option>
+            <option value="نشاط تجاري آخر">نشاط تجاري آخر</option>
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-sm font-bold text-zinc-700 mr-1" for="partnerNotes">ملاحظات إضافية (اختياري)</label>
+          <textarea id="partnerNotes" name="notes" rows="3" placeholder="ساعات العمل، عدد الفروع، أو أي استفسار..."
+                    class="w-full px-4 py-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl transition-all"></textarea>
+        </div>
+
+        <div id="partnerError" class="hidden p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button id="partnerSubmitBtn" type="submit"
+                  class="flex-1 bg-[#ff661c] hover:bg-[#e6520c] text-white py-4 px-6 rounded-2xl font-bold text-lg shadow-lg shadow-orange-500/20 transition-all">
+            إرسال طلب الشراكة
+          </button>
+          <a id="partnerWhatsappDirect" href="https://wa.me/963985377283" target="_blank" rel="noopener noreferrer"
+             class="sm:w-auto px-6 py-4 rounded-2xl border-2 border-[#25D366] text-[#15803d] hover:bg-[#25D366] hover:text-white font-bold text-center transition-all flex items-center justify-center gap-2">
+            <span>تواصل فوري عبر واتساب</span>
+          </a>
+        </div>
+      </form>
+
+      <div id="partnerSuccess" class="hidden text-center py-8 space-y-5">
+        <div class="w-20 h-20 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto">
+          <svg class="w-11 h-11" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-zinc-900">تم استلام طلب مطعمك بنجاح!</h2>
+        <p class="text-zinc-600 max-w-md mx-auto leading-relaxed">
+          شكراً لثقتك بمنصة طلباتك بلس. سيقوم فريق علاقات الشركاء بالتواصل معك قريباً لإتمام الإجراءات.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <a href="/" class="px-7 py-3 rounded-2xl bg-[#ff661c] text-white font-bold hover:bg-[#e6520c] transition-colors">العودة للرئيسية</a>
+          <a id="partnerSuccessWhatsapp" href="https://wa.me/963985377283" target="_blank" rel="noopener noreferrer"
+             class="px-7 py-3 rounded-2xl bg-[#25D366] text-white font-bold hover:bg-[#1ebe5d] transition-colors">مراسلة عبر واتساب</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <div id="floating-whatsapp"></div>
+
+  <script type="module" src="/js/partner-join.js"></script>
+</body>
+</html>

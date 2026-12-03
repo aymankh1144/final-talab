@@ -1,0 +1,158 @@
+/* ============================================================
+   theme.css - الهوية البصرية الموحدة لمنصة طلباتك بلس
+   ============================================================ */
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/assets/fonts/ibm-plex-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/assets/fonts/ibm-plex-700.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --primary: #ff661c;
+  --primary-dark: #e6520c;
+  --secondary: #4458a8;
+  --secondary-dark: #334389;
+  --app-dark: #141414;
+  --app-card: #1f1f1f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  background-color: #f8fafc;
+  color: #18181b;
+  margin: 0;
+  overflow-x: clip;
+}
+
+/* Hero gradient matching brand identity */
+.brand-hero-bg {
+  position: relative;
+  background: radial-gradient(circle at 18% 20%, rgba(255, 102, 28, 0.25), transparent 45%),
+    linear-gradient(135deg, #2b3a78 0%, #4458a8 52%, #314184 100%);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.brand-hero-pattern::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Realistic Phone Mockup Shell */
+.phone-frame {
+  position: relative;
+  border-radius: 2.75rem;
+  padding: 10px;
+  background: linear-gradient(145deg, #27272a, #09090b);
+  box-shadow:
+    0 28px 60px -15px rgba(15, 23, 42, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.phone-screen {
+  position: relative;
+  border-radius: 2.15rem;
+  overflow: hidden;
+  background-color: var(--app-dark);
+  aspect-ratio: 9 / 19.5;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 20px;
+  border-radius: 999px;
+  background: #09090b;
+  z-index: 20;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Marquee / Ticker */
+.ticker {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-rtl 32s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-rtl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.ticker-track-reverse {
+  animation-direction: reverse;
+}
+
+/* Scroll Fade-in */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s ease-out, transform 0.65s ease-out;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Toast notification */
+.toast-banner {
+  position: fixed;
+  bottom: 92px;
+  right: 24px;
+  z-index: 9998;
+  background: #18181b;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 102, 28, 0.5);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast-banner.show {
+  opacity: 1;
+  transform: translateY(0);
+}

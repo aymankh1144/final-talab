@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معلومات عن العمل ككابتن - طلباتك بلس</title>
+  <meta name="description" content="صفحة معلومات عن طلباتك بلس - تعرف على فرصة العمل كسائق توصيل، مميزات الانضمام وفيديوهات تعريفية.">
+  <link rel="icon" type="image/webp" href="/assets/brand/talabatk.webp">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/captain.css">
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+  <div id="site-navbar"></div>
+
+  <!-- Header Slider -->
+  <div class="relative w-full h-[260px] sm:h-[380px] md:h-[460px] overflow-hidden bg-zinc-900">
+    <div id="slide1" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-100" style="background-image: url('/assets/driver/img1.webp');"></div>
+    <div id="slide2" class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 opacity-0" style="background-image: url('/assets/driver/img2.webp');"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto space-y-8 mt-10 px-4">
+    <div class="text-center">
+      <h1 class="text-3xl sm:text-4xl font-bold text-[#ff661c] mb-3">مرحباً بك في طلباتك بلس</h1>
+      <p class="text-zinc-600 text-lg">أفضل منصة لتوصيل الطلبات بسرعة وسهولة</p>
+    </div>
+
+    <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-md space-y-4 border border-zinc-100">
+      <h2 class="text-2xl font-bold text-zinc-800">معلومات عن العمل</h2>
+      <p class="text-zinc-600 leading-relaxed">
+        نحن في طلباتك بلس نقدم خدمة توصيل الطلبات بأعلى جودة وأسرع وقت داخل مدينة حلب.
+        فريقنا مجهز بأحدث الوسائل لضمان وصول الطلبات بأمان مع نظام أرباح مجزٍ ودعم مستمر للكباتن.
+      </p>
+    </div>
+
+    <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-md space-y-6 border border-zinc-100">
+      <h2 class="text-2xl font-bold text-zinc-800">فيديوهات تعريفية للكباتن</h2>
+      <div id="videosContainer" class="grid md:grid-cols-2 gap-6">
+        <div class="col-span-full text-center py-8 text-zinc-400">جاري تحميل الفيديوهات...</div>
+      </div>
+    </div>
+
+    <div class="text-center pb-8">
+      <a href="/captain/join"
+         class="inline-block bg-[#ff661c] hover:bg-[#e6520c] text-white px-10 py-4 rounded-2xl text-xl font-bold transition-all shadow-xl">
+        انضم الآن ككابتن
+      </a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <div id="floating-whatsapp"></div>
+
+  <script type="module" src="/js/captain-info.js"></script>
+</body>
+</html>

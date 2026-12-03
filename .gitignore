@@ -1,0 +1,14 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Screenshots & local temp files
+screenshots/
+.DS_Store
+Thumbs.db

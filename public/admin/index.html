@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - طلباتك بلس</title>
+  <link rel="icon" type="image/webp" href="/assets/brand/talabatk.webp">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/captain.css">
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-10">
+    <!-- Login Section -->
+    <section id="loginSection" class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-3xl shadow-lg border border-zinc-100 text-center space-y-5 mt-6">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#ff661c]/10 text-[#ff661c] flex items-center justify-center">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900">لوحة إدارة المنصة</h1>
+        <p class="text-sm text-zinc-500 mt-1">أدخل كلمة مرور الإدارة لإدارة الإعدادات والعروض والفيديوهات والمطاعم</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <input type="password" id="adminPassword" required placeholder="كلمة المرور..."
+               class="w-full px-5 py-3.5 bg-zinc-50 border border-zinc-200 rounded-2xl text-center">
+        <p id="loginError" class="hidden text-sm text-red-600 font-medium"></p>
+        <button type="submit"
+                class="w-full bg-[#ff661c] hover:bg-[#e6520c] text-white px-8 py-3.5 rounded-2xl font-bold shadow-md transition-all">
+          دخول للإدارة
+        </button>
+      </form>
+    </section>
+
+    <!-- Admin Content -->
+    <section id="adminContent" class="hidden space-y-6">
+      <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-zinc-200/80 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900">إدارة منصة طلباتك بلس</h1>
+          <p class="text-xs sm:text-sm text-zinc-500 mt-1">تحكم كامل بالإعدادات، العروض، شروحات الفيديو، والمطاعم عبر نماذج سهلة</p>
+        </div>
+        <button id="logoutBtn" type="button"
+                class="px-4 py-2 rounded-xl border border-zinc-200 text-zinc-600 hover:text-red-600 hover:border-red-200 text-sm font-bold transition-colors">
+          تسجيل الخروج
+        </button>
+      </div>
+
+      <!-- Mobile-friendly Tabs -->
+      <div id="adminTabs" class="flex gap-2 overflow-x-auto pb-1">
+        <button type="button" data-tab="settings" class="px-5 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap bg-[#ff661c] text-white shadow">الإعدادات العامة</button>
+        <button type="button" data-tab="offers" class="px-5 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap bg-white text-zinc-700 border border-zinc-200">العروض والخصومات</button>
+        <button type="button" data-tab="videos" class="px-5 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap bg-white text-zinc-700 border border-zinc-200">فيديوهات الشرح</button>
+        <button type="button" data-tab="restaurants" class="px-5 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap bg-white text-zinc-700 border border-zinc-200">المطاعم والشركاء</button>
+      </div>
+
+      <!-- TAB 1: General Settings -->
+      <div id="tab-settings" class="admin-tab-panel space-y-6">
+        <div class="bg-white p-5 sm:p-7 rounded-3xl shadow-sm border border-zinc-200/80 space-y-5">
+          <h2 class="text-xl font-bold text-zinc-800">بيانات التواصل والروابط الاجتماعية</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">رقم الواتساب المباشر (للكباتن والمطاعم)</label>
+              <input type="text" id="whatsappNumber" placeholder="963985377283" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">رابط قناة الواتساب العائم</label>
+              <input type="url" id="whatsappGroupUrl" placeholder="https://whatsapp.com/channel/..." dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">رابط فيسبوك</label>
+              <input type="url" id="facebookUrl" placeholder="https://facebook.com/..." dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">رابط إنستغرام</label>
+              <input type="url" id="instagramUrl" placeholder="https://instagram.com/..." dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+          </div>
+
+          <h2 class="text-xl font-bold text-zinc-800 pt-3 border-t border-zinc-100">روابط تحميل التطبيق</h2>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">App Store</label>
+              <input type="url" id="appStoreUrl" placeholder="https://apps.apple.com/..." dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">Google Play</label>
+              <input type="url" id="googlePlayUrl" placeholder="https://play.google.com/..." dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">رابط APK المباشر</label>
+              <input type="url" id="apkUrl" placeholder="https://talabatukplus.com/downloads/..." dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+          </div>
+
+          <h2 class="text-xl font-bold text-zinc-800 pt-3 border-t border-zinc-100">معرفات استقبال الطلبات (Telegram Chat IDs)</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">معرفات طلبات الكباتن (سطر لكل معرف)</label>
+              <textarea id="telegramChatIds" rows="3" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl font-mono text-sm text-left"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">معرفات طلبات المطاعم (اختياري - افتراضياً مثل الكباتن)</label>
+              <textarea id="partnerTelegramChatIds" rows="3" dir="ltr" placeholder="اتركه فارغاً لاستخدام معرفات الكباتن" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl font-mono text-sm text-left"></textarea>
+            </div>
+          </div>
+
+          <button id="saveGeneralSettingsBtn" type="button"
+                  class="bg-[#ff661c] hover:bg-[#e6520c] text-white px-7 py-3.5 rounded-2xl font-bold shadow-md transition-all">
+            حفظ الإعدادات العامة
+          </button>
+        </div>
+
+        <div class="bg-white p-5 sm:p-7 rounded-3xl shadow-sm border border-zinc-200/80 space-y-5">
+          <h2 class="text-xl font-bold text-zinc-800">فيديوهات تعريف الكباتن (صفحة /captain/info)</h2>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="url" id="newCaptainVideoUrl" placeholder="أدخل رابط YouTube..." dir="ltr"
+                   class="flex-1 px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            <button id="addCaptainVideoBtn" type="button"
+                    class="bg-[#4458a8] hover:bg-[#334389] text-white px-6 py-3 rounded-2xl font-bold transition-all">
+              + إضافة فيديو كباتن
+            </button>
+          </div>
+          <div id="captainVideosList" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Offers Visual Manager -->
+      <div id="tab-offers" class="admin-tab-panel hidden space-y-6">
+        <form id="offerForm" class="bg-white p-5 sm:p-7 rounded-3xl shadow-sm border border-zinc-200/80 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="offerFormTitle" class="text-xl font-bold text-zinc-800">إضافة عرض جديد</h2>
+            <button id="cancelOfferEditBtn" type="button" class="hidden text-xs font-bold text-zinc-500 hover:text-zinc-800 underline">إلغاء التعديل</button>
+          </div>
+          <input type="hidden" id="offerEditIndex" value="-1">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">عنوان العرض</label>
+              <input id="offerTitle" type="text" required placeholder="مثال: خصم 20% من المتاجر المميزة" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">الشارة البارزة (Badge)</label>
+              <input id="offerBadge" type="text" required placeholder="مثال: خصم 20% أو توصيل مجاني" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">كود الخصم (اختياري)</label>
+              <input id="offerPromoCode" type="text" placeholder="مثال: PLUS20" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">الوسم / التصنيف</label>
+              <input id="offerTag" type="text" placeholder="مثال: عرض محدود" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-zinc-600">وصف العرض</label>
+            <textarea id="offerSubtitle" rows="2" required placeholder="تفاصيل العرض لتشجيع الزبون..." class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <div class="flex flex-wrap items-center gap-5">
+              <label class="text-xs font-bold text-zinc-600 flex items-center gap-2">
+                <span>لون البطاقة:</span>
+                <select id="offerColor" class="px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl">
+                  <option value="orange">برتقالي (#ff661c)</option>
+                  <option value="blue">أزرق (#4458a8)</option>
+                </select>
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm font-bold text-zinc-700 cursor-pointer">
+                <input id="offerActive" type="checkbox" checked class="w-4 h-4 accent-[#ff661c]">
+                <span>مفعّل وظاهر للزبائن</span>
+              </label>
+            </div>
+            <button type="submit" class="bg-[#ff661c] hover:bg-[#e6520c] text-white px-7 py-3 rounded-2xl font-bold shadow-md transition-all">
+              حفظ العرض
+            </button>
+          </div>
+        </form>
+
+        <div id="offersAdminList" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- TAB 3: Tutorials Visual Manager -->
+      <div id="tab-videos" class="admin-tab-panel hidden space-y-6">
+        <form id="videoForm" class="bg-white p-5 sm:p-7 rounded-3xl shadow-sm border border-zinc-200/80 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="videoFormTitle" class="text-xl font-bold text-zinc-800">إضافة فيديو شرح جديد</h2>
+            <button id="cancelVideoEditBtn" type="button" class="hidden text-xs font-bold text-zinc-500 hover:text-zinc-800 underline">إلغاء التعديل</button>
+          </div>
+          <input type="hidden" id="videoEditIndex" value="-1">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">عنوان الفيديو</label>
+              <input id="videoTitle" type="text" required placeholder="مثال: كيف تطلب وجبتك؟" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">المدة التقريبية (اختياري)</label>
+              <input id="videoDuration" type="text" placeholder="مثال: 0:35" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">نوع المصدر</label>
+              <select id="videoSourceType" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+                <option value="mp4">ملف فيديو محلي / مباشر (MP4)</option>
+                <option value="youtube">رابط يوتيوب / Shorts</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">الأبعاد (Orientation)</label>
+              <select id="videoOrientation" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+                <option value="portrait">عمودي Reels / Shorts (9:16)</option>
+                <option value="landscape">أفقي عريض (16:9)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">رابط أو مسار الفيديو</label>
+              <input id="videoSrc" type="text" required placeholder="/assets/videos/tutorial-reel.mp4 أو رابط YouTube" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">صورة الغلاف (اختياري)</label>
+              <input id="videoPoster" type="text" placeholder="/assets/screenshots/home.jpg" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-zinc-600">وصف الفيديو</label>
+            <textarea id="videoDescription" rows="2" placeholder="شرح مختصر يظهر أسفل الفيديو..." class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <label class="inline-flex items-center gap-2 text-sm font-bold text-zinc-700 cursor-pointer">
+              <input id="videoActive" type="checkbox" checked class="w-4 h-4 accent-[#ff661c]">
+              <span>مفعّل وظاهر في صفحة الزبائن</span>
+            </label>
+            <button type="submit" class="bg-[#ff661c] hover:bg-[#e6520c] text-white px-7 py-3 rounded-2xl font-bold shadow-md transition-all">
+              حفظ الفيديو
+            </button>
+          </div>
+        </form>
+
+        <div id="videosAdminList" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- TAB 4: Restaurants Visual Manager -->
+      <div id="tab-restaurants" class="admin-tab-panel hidden space-y-6">
+        <form id="restaurantForm" class="bg-white p-5 sm:p-7 rounded-3xl shadow-sm border border-zinc-200/80 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="restaurantFormTitle" class="text-xl font-bold text-zinc-800">إضافة مطعم جديد</h2>
+            <button id="cancelRestaurantEditBtn" type="button" class="hidden text-xs font-bold text-zinc-500 hover:text-zinc-800 underline">إلغاء التعديل</button>
+          </div>
+          <input type="hidden" id="restaurantEditIndex" value="-1">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">اسم المطعم</label>
+              <input id="restName" type="text" required placeholder="مثال: مستر دونر" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">التصنيف</label>
+              <input id="restCategory" type="text" required placeholder="شاورما • بروستد • غربي" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">المنطقة</label>
+              <input id="restArea" type="text" required placeholder="الجميلية / الموكامبو / حلب" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">وقت التحضير</label>
+              <input id="restPrepTime" type="text" required placeholder="25 دقيقة" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">اختيار شعار متوفر</label>
+              <select id="restLogoPreset" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl">
+                <option value="">بدون شعار (استخدام الأيقونة الافتراضية)</option>
+                <option value="/assets/restaurants/chicken-house.webp">تشكن هاوس (chicken-house.webp)</option>
+                <option value="/assets/restaurants/zakour.webp">مجمع زكور (zakour.webp)</option>
+                <option value="/assets/restaurants/abo-koko.webp">فطائر أبو كوكو (abo-koko.webp)</option>
+                <option value="/assets/restaurants/barakat.webp">بروستد بركات (barakat.webp)</option>
+                <option value="custom">رابط / مسار مخصص...</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-zinc-600">مسار الشعار المخصص (اختياري)</label>
+              <input id="restLogoUrl" type="text" placeholder="/assets/restaurants/..." dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <div class="flex flex-wrap items-center gap-5">
+              <label class="inline-flex items-center gap-2 text-sm font-bold text-zinc-700 cursor-pointer">
+                <input id="restFeatured" type="checkbox" class="w-4 h-4 accent-[#ff661c]">
+                <span>مطعم مميز</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm font-bold text-zinc-700 cursor-pointer">
+                <input id="restActive" type="checkbox" checked class="w-4 h-4 accent-[#ff661c]">
+                <span>مفعّل وظاهر للزبائن</span>
+              </label>
+            </div>
+            <button type="submit" class="bg-[#ff661c] hover:bg-[#e6520c] text-white px-7 py-3 rounded-2xl font-bold shadow-md transition-all">
+              حفظ المطعم
+            </button>
+          </div>
+        </form>
+
+        <div id="restaurantsAdminList" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

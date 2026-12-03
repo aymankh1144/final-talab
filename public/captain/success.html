@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تم الإرسال بنجاح - طلباتك بلس</title>
+  <link rel="icon" type="image/webp" href="/assets/brand/talabatk.webp">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+  <div id="site-navbar"></div>
+
+  <main class="flex-1 flex items-center justify-center p-4 py-16">
+    <div class="max-w-md w-full bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-zinc-100 text-center space-y-5">
+      <div class="w-20 h-20 mx-auto rounded-full bg-green-100 text-green-600 flex items-center justify-center">
+        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900">تم إرسال طلبك بنجاح!</h1>
+      <p class="text-zinc-600 text-base sm:text-lg leading-relaxed">
+        شكراً لانضمامك إلينا. سيقوم فريقنا بمراجعة طلبك والتواصل معك في أقرب وقت ممكن.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <a href="/captain" class="bg-[#ff661c] hover:bg-[#e6520c] text-white px-7 py-3 rounded-2xl font-bold shadow-md transition-all">
+          بوابة الكباتن
+        </a>
+        <a href="/" class="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 px-7 py-3 rounded-2xl font-bold transition-all">
+          الصفحة الرئيسية
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module">
+    import { initLayout } from "/js/layout.js";
+    document.addEventListener("DOMContentLoaded", () => {
+      initLayout({ activeSection: "captain", showFloatingWhatsapp: false });
+    });
+  </script>
+</body>
+</html>

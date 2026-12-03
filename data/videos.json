@@ -1,0 +1,35 @@
+[
+  {
+    "id": "vid-reel-tutorial",
+    "title": "كيف تطلب وجبتك في ثوانٍ؟",
+    "description": "جولة سريعة داخل تطبيق طلباتك بلس من اختيار المطعم وحتى تأكيد السلة والفاتورة.",
+    "sourceType": "mp4",
+    "orientation": "portrait",
+    "src": "/assets/videos/tutorial-reel.mp4",
+    "poster": "/assets/screenshots/home.jpg",
+    "duration": "0:35",
+    "active": true
+  },
+  {
+    "id": "vid-yt-short-sample",
+    "title": "اكتشف العروض والخصومات اليومية",
+    "description": "فيديو عمودي قصير (Shorts) يوضح طريقة استخدام أكواد الخصم وتتبع الطلب مباشرة.",
+    "sourceType": "youtube",
+    "orientation": "portrait",
+    "src": "https://youtu.be/1Cz05haBQh0?si=p95ImuJGTi0m2Qdb",
+    "poster": "/assets/screenshots/restaurant-mr-doner.jpg",
+    "duration": "0:45",
+    "active": true
+  },
+  {
+    "id": "vid-yt-landscape-sample",
+    "title": "شرح شامل لواجهة طلباتك بلس وطرق التوصيل",
+    "description": "دليل أفقي (16:9) يشرح اختيار نوع المركبة، جدولة التوصيل، والدفع بسهولة.",
+    "sourceType": "youtube",
+    "orientation": "landscape",
+    "src": "https://youtu.be/4oFoUvMRsRU?si=ytma_nkaH8Gh2zBA",
+    "poster": "/assets/screenshots/checkout.jpg",
+    "duration": "1:30",
+    "active": true
+  }
+]
