@@ -156,3 +156,13 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Hide scrollbars cleanly for swipeable horizontal strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

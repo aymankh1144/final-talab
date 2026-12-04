@@ -302,8 +302,102 @@ function initTutorials(videos) {
   applyFilter("all");
 }
 
+let cleanupRestaurantsControls = null;
+
+function setupRestaurantsCarousel(viewport, track) {
+  if (typeof cleanupRestaurantsControls === "function") {
+    cleanupRestaurantsControls();
+    cleanupRestaurantsControls = null;
+  }
+
+  const prevBtn = document.getElementById("restaurantsPrevBtn");
+  const nextBtn = document.getElementById("restaurantsNextBtn");
+  if (!viewport || !track) return;
+
+  let isDragging = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+  let rubberOffset = 0;
+
+  const updateArrowVisibility = () => {
+    const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    const canScroll = maxScroll > 4;
+    if (prevBtn) {
+      prevBtn.classList.toggle("sm:flex", canScroll && viewport.scrollLeft < maxScroll - 2);
+    }
+    if (nextBtn) {
+      nextBtn.classList.toggle("sm:flex", canScroll && viewport.scrollLeft > 2);
+    }
+  };
+
+  // Start at the right edge in LTR-normalized scroll space so RTL's first items appear first
+  requestAnimationFrame(() => {
+    const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    if (maxScroll > 0) {
+      viewport.scrollLeft = maxScroll;
+    }
+    updateArrowVisibility();
+  });
+
+  const onPointerDown = (e) => {
+    if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+    isDragging = true;
+    startX = e.clientX;
+    startScrollLeft = viewport.scrollLeft;
+    track.style.transition = "none";
+    viewport.setPointerCapture?.(e.pointerId);
+  };
+
+  const onPointerMove = (e) => {
+    if (!isDragging) return;
+    const delta = e.clientX - startX;
+    const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    if (maxScroll > 4) {
+      viewport.scrollLeft = Math.max(0, Math.min(maxScroll, startScrollLeft - delta));
+      updateArrowVisibility();
+    } else {
+      rubberOffset = Math.max(-36, Math.min(36, delta * 0.35));
+      track.style.transform = `translate3d(${rubberOffset}px, 0, 0)`;
+    }
+  };
+
+  const stopDrag = () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (rubberOffset !== 0) {
+      rubberOffset = 0;
+      track.style.transition = "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)";
+      track.style.transform = "translate3d(0, 0, 0)";
+    }
+  };
+
+  const onPrevClick = () => viewport.scrollBy({ left: 220, behavior: "smooth" });
+  const onNextClick = () => viewport.scrollBy({ left: -220, behavior: "smooth" });
+
+  viewport.addEventListener("pointerdown", onPointerDown);
+  viewport.addEventListener("pointermove", onPointerMove);
+  viewport.addEventListener("pointerup", stopDrag);
+  viewport.addEventListener("pointercancel", stopDrag);
+  viewport.addEventListener("scroll", updateArrowVisibility, { passive: true });
+  window.addEventListener("resize", updateArrowVisibility);
+  prevBtn?.addEventListener("click", onPrevClick);
+  nextBtn?.addEventListener("click", onNextClick);
+
+  cleanupRestaurantsControls = () => {
+    viewport.removeEventListener("pointerdown", onPointerDown);
+    viewport.removeEventListener("pointermove", onPointerMove);
+    viewport.removeEventListener("pointerup", stopDrag);
+    viewport.removeEventListener("pointercancel", stopDrag);
+    viewport.removeEventListener("scroll", updateArrowVisibility);
+    window.removeEventListener("resize", updateArrowVisibility);
+    prevBtn?.removeEventListener("click", onPrevClick);
+    nextBtn?.removeEventListener("click", onNextClick);
+  };
+}
+
 function renderRestaurants(restaurants) {
   const grid = document.getElementById("restaurantsGrid");
+  const viewport = document.getElementById("restaurantsViewport");
   if (!grid) return;
 
   const withLogos = Array.isArray(restaurants)
@@ -311,23 +405,33 @@ function renderRestaurants(restaurants) {
     : [];
 
   if (withLogos.length === 0) {
+    grid.className = "w-full";
     grid.innerHTML = `
-      <div class="col-span-full text-center py-10 bg-white rounded-3xl border border-zinc-200 text-zinc-500">
+      <div class="w-full text-center py-10 bg-white rounded-3xl border border-zinc-200 text-zinc-500">
         سيتم إضافة قائمة المطاعم الشريكة قريباً.
       </div>`;
     return;
   }
+
+  // Use 2 horizontal rows when many logos exist (matching mobile app showcase), 1 row otherwise
+  grid.setAttribute("dir", "rtl");
+  grid.className =
+    withLogos.length >= 7
+      ? "grid grid-flow-col grid-rows-2 gap-3 w-max mx-auto"
+      : "flex items-center gap-3 w-max mx-auto";
 
   grid.innerHTML = withLogos
     .map((rest) => {
       const safeLogo = sanitizeUrl(rest.logo, "");
       const altText = escapeHtml(rest.name || "شريك طلباتك بلس");
       return `
-        <div class="bg-white rounded-2xl p-3 border border-zinc-200/80 shadow-sm hover:shadow-md transition-all flex items-center justify-center w-28 sm:w-32 h-20" title="${altText}">
-          <img src="${escapeHtml(safeLogo)}" alt="${altText}" loading="lazy" class="max-h-12 max-w-full w-auto object-contain">
+        <div class="flex-shrink-0 w-[72px] h-[72px] sm:w-20 sm:h-20 bg-white rounded-2xl p-2 border border-zinc-200/80 shadow-sm hover:shadow-md hover:border-[#ff661c]/40 transition-all flex items-center justify-center" title="${altText}">
+          <img src="${escapeHtml(safeLogo)}" alt="${altText}" loading="lazy" draggable="false" class="w-full h-full object-contain rounded-xl pointer-events-none select-none">
         </div>`;
     })
     .join("");
+
+  setupRestaurantsCarousel(viewport, grid);
 }
 
 function initScrollAnimations() {

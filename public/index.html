@@ -219,8 +219,21 @@
       </a>
     </div>
 
-    <!-- Partner Logos Grid (Logos Only) -->
-    <div id="restaurantsGrid" class="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4"></div>
+    <!-- Partner Logos Horizontal Swipe/Drag Strip -->
+    <div id="restaurantsCarousel" class="relative group">
+      <button id="restaurantsPrevBtn" type="button" aria-label="تمرير الشعارات لليمين"
+              class="hidden absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 border border-zinc-200 shadow-md text-zinc-700 hover:text-[#ff661c] hover:border-[#ff661c] items-center justify-center transition-all">
+        ‹
+      </button>
+      <div id="restaurantsViewport" dir="ltr"
+           class="overflow-x-auto no-scrollbar touch-pan-x select-none cursor-grab active:cursor-grabbing py-2 px-1">
+        <div id="restaurantsGrid" class="flex items-center gap-3 w-max mx-auto"></div>
+      </div>
+      <button id="restaurantsNextBtn" type="button" aria-label="تمرير الشعارات لليسار"
+              class="hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 border border-zinc-200 shadow-md text-zinc-700 hover:text-[#ff661c] hover:border-[#ff661c] items-center justify-center transition-all">
+        ›
+      </button>
+    </div>
 
     <!-- Restaurant Join Banner -->
     <div class="mt-10 bg-gradient-to-l from-[#4458a8] to-[#28356b] rounded-3xl p-7 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">

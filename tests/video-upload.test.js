@@ -190,13 +190,17 @@ test("POST /api/upload/video requires admin auth, validates video file type & si
   }
 });
 
-test("Admin UI exposes video file upload controls and logo containers use compact sizes", () => {
+test("Admin UI exposes video file upload controls and logo containers use compact swipeable squares", () => {
   const adminHtml = fs.readFileSync(
     path.resolve(__dirname, "../public/admin/index.html"),
     "utf8",
   );
   const adminJs = fs.readFileSync(
     path.resolve(__dirname, "../public/js/admin.js"),
+    "utf8",
+  );
+  const indexHtml = fs.readFileSync(
+    path.resolve(__dirname, "../public/index.html"),
     "utf8",
   );
   const homeJs = fs.readFileSync(
@@ -214,11 +218,13 @@ test("Admin UI exposes video file upload controls and logo containers use compac
   assert.match(adminJs, /\/api\/upload\/video/);
   assert.match(adminJs, /x-admin-password/);
 
-  assert.match(homeJs, /h-20/);
-  assert.match(homeJs, /max-h-12/);
+  assert.match(indexHtml, /id="restaurantsViewport"/);
+  assert.match(indexHtml, /overflow-x-auto/);
+  assert.match(homeJs, /w-\[72px\] h-\[72px\] sm:w-20 sm:h-20/);
+  assert.match(homeJs, /setupRestaurantsCarousel/);
   assert.doesNotMatch(homeJs, /max-h-24/);
 
-  assert.match(captainHtml, /h-14 w-16 sm:h-16 sm:w-20/);
+  assert.match(captainHtml, /h-16 w-16 sm:h-\[72px\] sm:w-\[72px\]/);
   assert.doesNotMatch(captainHtml, /h-24 w-28/);
 });
 
