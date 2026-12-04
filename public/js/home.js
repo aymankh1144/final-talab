@@ -323,8 +323,8 @@ function renderRestaurants(restaurants) {
       const safeLogo = sanitizeUrl(rest.logo, "");
       const altText = escapeHtml(rest.name || "شريك طلباتك بلس");
       return `
-        <div class="bg-white rounded-3xl p-6 border border-zinc-200/80 shadow-sm hover:shadow-lg transition-all flex items-center justify-center h-36" title="${altText}">
-          <img src="${escapeHtml(safeLogo)}" alt="${altText}" loading="lazy" class="max-h-24 w-auto object-contain">
+        <div class="bg-white rounded-2xl p-3 border border-zinc-200/80 shadow-sm hover:shadow-md transition-all flex items-center justify-center w-28 sm:w-32 h-20" title="${altText}">
+          <img src="${escapeHtml(safeLogo)}" alt="${altText}" loading="lazy" class="max-h-12 max-w-full w-auto object-contain">
         </div>`;
     })
     .join("");

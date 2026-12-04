@@ -26,7 +26,7 @@
 
 .captain-ticker-img {
   border: 2px solid var(--primary);
-  border-radius: 1.5rem;
+  border-radius: 1rem;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 

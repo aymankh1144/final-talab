@@ -216,9 +216,32 @@
                 <option value="landscape">أفقي عريض (16:9)</option>
               </select>
             </div>
+            <div class="sm:col-span-2 p-4 rounded-2xl bg-orange-50/70 border border-dashed border-[#ff661c]/40 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="videoFileInput" class="text-xs font-bold text-zinc-800">
+                  رفع ملف فيديو شرح مباشرة من جهازك (MP4 / WebM / MOV — حتى 100MB)
+                </label>
+                <span class="text-[11px] text-zinc-500">أو ألصق رابطاً جاهزاً بالأسفل</span>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"
+                       class="flex-1 text-xs sm:text-sm text-zinc-700 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-[#ff661c] hover:file:bg-orange-100 file:cursor-pointer file:shadow-sm">
+                <button id="uploadVideoBtn" type="button"
+                        class="px-5 py-2.5 rounded-xl bg-[#4458a8] hover:bg-[#334389] disabled:opacity-60 text-white text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap">
+                  رفع الفيديو الآن
+                </button>
+              </div>
+              <div id="videoUploadProgressWrap" class="hidden space-y-1">
+                <div class="w-full h-2 bg-zinc-200 rounded-full overflow-hidden">
+                  <div id="videoUploadProgressBar" class="h-full bg-[#ff661c] transition-all duration-150" style="width: 0%"></div>
+                </div>
+                <p id="videoUploadProgressText" class="text-[11px] font-bold text-[#4458a8]">جاري الرفع 0%</p>
+              </div>
+              <p id="videoUploadStatus" class="hidden text-xs font-medium"></p>
+            </div>
             <div class="space-y-1.5">
               <label class="text-xs font-bold text-zinc-600">رابط أو مسار الفيديو</label>
-              <input id="videoSrc" type="text" required placeholder="/assets/videos/tutorial-reel.mp4 أو رابط YouTube" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
+              <input id="videoSrc" type="text" placeholder="/assets/videos/tutorial-reel.mp4 أو رابط YouTube" dir="ltr" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-left">
             </div>
             <div class="space-y-1.5">
               <label class="text-xs font-bold text-zinc-600">صورة الغلاف (اختياري)</label>

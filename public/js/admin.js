@@ -244,12 +244,81 @@ function renderOffersList() {
 }
 
 // ==================== VIDEOS ====================
+function setVideoUploadStatus(text, tone = "neutral") {
+  const statusEl = document.getElementById("videoUploadStatus");
+  if (!statusEl) return;
+  if (!text) {
+    statusEl.textContent = "";
+    statusEl.className = "hidden text-xs font-medium";
+    return;
+  }
+  const toneClass =
+    tone === "success"
+      ? "text-green-700"
+      : tone === "error"
+        ? "text-red-600"
+        : "text-zinc-600";
+  statusEl.textContent = text;
+  statusEl.className = `text-xs font-medium ${toneClass}`;
+}
+
+function resetVideoUploadUI() {
+  const fileEl = document.getElementById("videoFileInput");
+  const wrapEl = document.getElementById("videoUploadProgressWrap");
+  const barEl = document.getElementById("videoUploadProgressBar");
+  const textEl = document.getElementById("videoUploadProgressText");
+  const btnEl = document.getElementById("uploadVideoBtn");
+  if (fileEl) fileEl.value = "";
+  if (wrapEl) wrapEl.classList.add("hidden");
+  if (barEl) barEl.style.width = "0%";
+  if (textEl) textEl.textContent = "جاري الرفع 0%";
+  if (btnEl) btnEl.disabled = false;
+  setVideoUploadStatus("");
+}
+
+function uploadTutorialVideoFile(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append("video", file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload/video");
+    xhr.setRequestHeader("x-admin-password", getPassword());
+
+    xhr.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable && typeof onProgress === "function") {
+        const pct = Math.min(100, Math.round((event.loaded / event.total) * 100));
+        onProgress(pct);
+      }
+    });
+
+    xhr.addEventListener("load", () => {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText || "{}");
+      } catch {}
+      if (xhr.status >= 200 && xhr.status < 300 && data?.url) {
+        resolve(data);
+      } else {
+        reject(new Error(data?.error || data?.message || "فشل رفع الفيديو"));
+      }
+    });
+
+    xhr.addEventListener("error", () => {
+      reject(new Error("تعذر الاتصال بالخادم أثناء رفع الفيديو"));
+    });
+
+    xhr.send(formData);
+  });
+}
+
 function resetVideoForm() {
   document.getElementById("videoEditIndex").value = "-1";
   document.getElementById("videoFormTitle").textContent = "إضافة فيديو شرح جديد";
   document.getElementById("cancelVideoEditBtn").classList.add("hidden");
   document.getElementById("videoForm").reset();
   document.getElementById("videoActive").checked = true;
+  resetVideoUploadUI();
 }
 
 function renderVideosList() {
@@ -299,6 +368,7 @@ function renderVideosList() {
       const idx = Number(btn.getAttribute("data-vid-edit"));
       const item = state.videos[idx];
       if (!item) return;
+      resetVideoUploadUI();
       document.getElementById("videoEditIndex").value = String(idx);
       document.getElementById("videoFormTitle").textContent = `تعديل الفيديو: ${item.title}`;
       document.getElementById("cancelVideoEditBtn").classList.remove("hidden");
@@ -362,8 +432,8 @@ function renderRestaurantsList() {
     .map((rest, idx) => {
       const safeLogo = rest.logo ? sanitizeUrl(rest.logo, "") : "";
       const logoThumb = safeLogo
-        ? `<img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(rest.name)}" class="w-14 h-14 rounded-2xl object-contain bg-zinc-50 border border-zinc-200 p-1 flex-shrink-0">`
-        : `<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#4458a8] to-[#ff661c] text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">بدون شعار</div>`;
+        ? `<img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(rest.name)}" class="w-11 h-11 rounded-xl object-contain bg-zinc-50 border border-zinc-200 p-1 flex-shrink-0">`
+        : `<div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#4458a8] to-[#ff661c] text-white flex items-center justify-center flex-shrink-0 text-[10px] font-bold">بدون شعار</div>`;
 
       return `
       <div class="bg-white p-5 rounded-3xl border border-zinc-200 shadow-sm flex flex-col justify-between gap-4">
@@ -513,11 +583,80 @@ function bindForms() {
     });
   });
 
-  // Video Form
+  // Video Form & Direct File Upload
+  async function performVideoUpload(file) {
+    const btn = document.getElementById("uploadVideoBtn");
+    const fileInput = document.getElementById("videoFileInput");
+    const wrap = document.getElementById("videoUploadProgressWrap");
+    const bar = document.getElementById("videoUploadProgressBar");
+    const txt = document.getElementById("videoUploadProgressText");
+
+    if (btn) btn.disabled = true;
+    if (wrap) wrap.classList.remove("hidden");
+    if (bar) bar.style.width = "0%";
+    if (txt) txt.textContent = "جاري الرفع 0%";
+    setVideoUploadStatus("جاري رفع ملف الفيديو إلى الخادم...");
+
+    try {
+      const result = await uploadTutorialVideoFile(file, (pct) => {
+        if (bar) bar.style.width = `${pct}%`;
+        if (txt) txt.textContent = `جاري الرفع ${pct}%`;
+      });
+
+      document.getElementById("videoSrc").value = result.url;
+      document.getElementById("videoSourceType").value = "mp4";
+      if (fileInput) fileInput.value = "";
+      if (bar) bar.style.width = "100%";
+      if (txt) txt.textContent = "تم الرفع 100%";
+      setVideoUploadStatus(
+        `✅ تم رفع الفيديو (${result.url})`,
+        "success",
+      );
+      return result;
+    } catch (err) {
+      setVideoUploadStatus("❌ " + (err?.message || "فشل رفع الفيديو"), "error");
+      throw err;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  document.getElementById("videoFileInput")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setVideoUploadStatus("");
+      return;
+    }
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+    setVideoUploadStatus(`الملف المحدد: ${file.name} (${sizeMb} MB) — اضغط "رفع الفيديو الآن" أو "حفظ الفيديو"`);
+  });
+
+  document.getElementById("uploadVideoBtn")?.addEventListener("click", () =>
+    runAdminAction(async () => {
+      const file = document.getElementById("videoFileInput")?.files?.[0];
+      if (!file) {
+        return showToast("يرجى اختيار ملف فيديو أولاً (MP4 / WebM / MOV)");
+      }
+      await performVideoUpload(file);
+      showToast("✅ تم رفع الفيديو بنجاح، اضغط حفظ الفيديو للاعتماد");
+    }),
+  );
+
   document.getElementById("cancelVideoEditBtn")?.addEventListener("click", resetVideoForm);
   document.getElementById("videoForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     runAdminAction(async () => {
+      const pendingFile = document.getElementById("videoFileInput")?.files?.[0];
+      if (pendingFile) {
+        await performVideoUpload(pendingFile);
+      }
+
+      const videoSrc = document.getElementById("videoSrc").value.trim();
+      if (!videoSrc) {
+        showToast("يرجى رفع ملف فيديو أو إدخال رابط الفيديو أولاً");
+        return;
+      }
+
       const idx = Number(document.getElementById("videoEditIndex").value);
       const existing = idx >= 0 ? state.videos[idx] : null;
       const item = {
@@ -526,7 +665,7 @@ function bindForms() {
         duration: document.getElementById("videoDuration").value.trim(),
         sourceType: document.getElementById("videoSourceType").value,
         orientation: document.getElementById("videoOrientation").value,
-        src: document.getElementById("videoSrc").value.trim(),
+        src: videoSrc,
         poster: document.getElementById("videoPoster").value.trim(),
         description: document.getElementById("videoDescription").value.trim(),
         active: document.getElementById("videoActive").checked,

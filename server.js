@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
 const FormData = require("form-data");
+const fsSync = require("fs");
 const fs = require("fs").promises;
 const path = require("path");
 
@@ -10,6 +11,12 @@ const fetchFn = (...args) =>
   import("node-fetch").then(({ default: fetch }) => fetch(...args));
 
 const CONTENT_TYPES = new Set(["offers", "videos", "restaurants"]);
+const ALLOWED_VIDEO_EXTENSIONS = new Set([".mp4", ".webm", ".mov"]);
+const ALLOWED_VIDEO_MIMES = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+]);
 
 const DEFAULT_SETTINGS = {
   whatsappNumber: "",
@@ -40,6 +47,57 @@ function createApp(options = {}) {
     storage: multer.memoryStorage(),
     limits: { fileSize: 10 * 1024 * 1024 },
   });
+
+  const maxVideoSizeBytes =
+    typeof options.maxVideoSizeBytes === "number" && options.maxVideoSizeBytes > 0
+      ? options.maxVideoSizeBytes
+      : 100 * 1024 * 1024;
+  const videosUploadDir = path.join(publicDir, "assets", "videos");
+  const videoUpload = multer({
+    storage: multer.diskStorage({
+      destination(req, file, cb) {
+        try {
+          fsSync.mkdirSync(videosUploadDir, { recursive: true });
+          cb(null, videosUploadDir);
+        } catch (err) {
+          cb(err);
+        }
+      },
+      filename(req, file, cb) {
+        const ext = path.extname(file.originalname || "").toLowerCase();
+        const safeExt = ALLOWED_VIDEO_EXTENSIONS.has(ext) ? ext : ".mp4";
+        const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        cb(null, `tutorial-${uniqueSuffix}${safeExt}`);
+      },
+    }),
+    limits: { fileSize: maxVideoSizeBytes },
+    fileFilter(req, file, cb) {
+      const ext = path.extname(file.originalname || "").toLowerCase();
+      const mime = (file.mimetype || "").toLowerCase();
+      if (!ALLOWED_VIDEO_EXTENSIONS.has(ext) || !ALLOWED_VIDEO_MIMES.has(mime)) {
+        return cb(
+          new Error("صيغة الفيديو غير مدعومة (المسموح: MP4, WebM, MOV فقط)"),
+        );
+      }
+      return cb(null, true);
+    },
+  });
+
+  function handleVideoUpload(req, res, next) {
+    videoUpload.single("video")(req, res, (err) => {
+      if (err) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+          return res.status(413).json({
+            error: "حجم الفيديو كبير جداً (الحد الأقصى 100 ميغابايت)",
+          });
+        }
+        return res.status(400).json({
+          error: err.message || "فشل رفع ملف الفيديو",
+        });
+      }
+      return next();
+    });
+  }
 
   app.use(cors());
   app.use(express.json({ limit: "2mb" }));
@@ -197,6 +255,19 @@ function createApp(options = {}) {
       console.error(`Error writing content (${type}):`, err);
       res.status(500).json({ error: "Failed to save content" });
     }
+  });
+
+  // ======================= Video Upload API (/api/upload/video) =======================
+  app.post("/api/upload/video", requireAuth, handleVideoUpload, (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ error: "يرجى اختيار ملف فيديو صالح للرفع" });
+    }
+    return res.json({
+      success: true,
+      url: `/assets/videos/${req.file.filename}`,
+      filename: req.file.filename,
+      size: req.file.size,
+    });
   });
 
   // ======================= Driver Join API (/api/join) =======================
