@@ -1,0 +1,50 @@
+[
+  {
+    "id": "screen-splash",
+    "role": "secondary",
+    "label": "شاشة البداية",
+    "caption": "شاشة بداية طلباتك بلس",
+    "src": "/assets/screenshots/splash.jpg",
+    "active": true
+  },
+  {
+    "id": "screen-home",
+    "role": "primary",
+    "label": "الرئيسية",
+    "caption": "تصفح المتاجر الموصى بها والأكثر طلباً في حلب",
+    "src": "/assets/screenshots/home.jpg",
+    "active": true
+  },
+  {
+    "id": "screen-restaurant",
+    "role": "primary",
+    "label": "المطعم",
+    "caption": "قوائم طعام مرتبة بالأسعار ووقت التحضير",
+    "src": "/assets/screenshots/restaurant-mr-doner.jpg",
+    "active": true
+  },
+  {
+    "id": "screen-dish",
+    "role": "primary",
+    "label": "الوجبة",
+    "caption": "اختر وجبتك وأضف ملاحظاتك بسهولة",
+    "src": "/assets/screenshots/dish.jpg",
+    "active": true
+  },
+  {
+    "id": "screen-cart",
+    "role": "primary",
+    "label": "السلة",
+    "caption": "راجع طلبك وعدّل الكميات بنقرة واحدة",
+    "src": "/assets/screenshots/cart.jpg",
+    "active": true
+  },
+  {
+    "id": "screen-checkout",
+    "role": "primary",
+    "label": "الفاتورة",
+    "caption": "اختر نوع المركبة وأدخل كود الخصم وأكّد الطلب",
+    "src": "/assets/screenshots/checkout.jpg",
+    "active": true
+  }
+]

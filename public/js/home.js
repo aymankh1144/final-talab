@@ -2,7 +2,7 @@ import { escapeHtml, fetchJson, sanitizeUrl } from "./config.js";
 import { initLayout } from "./layout.js";
 import { renderVideoGrid } from "./video-player.js";
 
-const MOCKUP_SCREENS = [
+const DEFAULT_MOCKUP_SCREENS = [
   {
     id: "home",
     label: "الرئيسية",
@@ -45,25 +45,44 @@ function showToast(message) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-function initPhoneMockups() {
+let mockupTimer = null;
+
+function initPhoneMockups(screensInput = DEFAULT_MOCKUP_SCREENS) {
   const imgEl = document.getElementById("primaryMockupImg");
   const captionEl = document.getElementById("primaryMockupCaption");
   const tabsEl = document.getElementById("mockupTabs");
   if (!imgEl || !tabsEl) return;
 
+  const screens = (Array.isArray(screensInput) && screensInput.length > 0
+    ? screensInput
+    : DEFAULT_MOCKUP_SCREENS
+  )
+    .map((s) => ({
+      ...s,
+      safeSrc: sanitizeUrl(s?.src, ""),
+    }))
+    .filter((s) => s.safeSrc);
+
+  if (screens.length === 0) return;
+
+  if (mockupTimer) {
+    clearInterval(mockupTimer);
+    mockupTimer = null;
+  }
+
   let activeIdx = 0;
-  let timer = null;
 
   const setScreen = (index) => {
     activeIdx = index;
-    const screen = MOCKUP_SCREENS[index];
+    const screen = screens[index];
+    if (!screen) return;
     imgEl.style.opacity = "0.25";
     setTimeout(() => {
-      imgEl.src = screen.src;
-      imgEl.alt = screen.label;
+      imgEl.src = screen.safeSrc;
+      imgEl.alt = screen.label || "واجهة تطبيق طلباتك بلس";
       imgEl.style.opacity = "1";
     }, 120);
-    if (captionEl) captionEl.textContent = screen.caption;
+    if (captionEl) captionEl.textContent = screen.caption || screen.label || "";
 
     tabsEl.querySelectorAll("button").forEach((btn, idx) => {
       if (idx === index) {
@@ -76,21 +95,48 @@ function initPhoneMockups() {
     });
   };
 
-  tabsEl.innerHTML = MOCKUP_SCREENS.map(
-    (s, idx) => `<button type="button" data-screen-idx="${idx}">${escapeHtml(s.label)}</button>`,
-  ).join("");
+  tabsEl.innerHTML = screens
+    .map((s, idx) => `<button type="button" data-screen-idx="${idx}">${escapeHtml(s.label || `شاشة ${idx + 1}`)}</button>`)
+    .join("");
 
   tabsEl.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
-      clearInterval(timer);
+      if (mockupTimer) {
+        clearInterval(mockupTimer);
+        mockupTimer = null;
+      }
       setScreen(Number(btn.getAttribute("data-screen-idx")));
     });
   });
 
   setScreen(0);
-  timer = setInterval(() => {
-    setScreen((activeIdx + 1) % MOCKUP_SCREENS.length);
-  }, 4200);
+  if (screens.length > 1) {
+    mockupTimer = setInterval(() => {
+      setScreen((activeIdx + 1) % screens.length);
+    }, 4200);
+  }
+}
+
+function applyMockupScreenshots(screenshots) {
+  if (!Array.isArray(screenshots) || screenshots.length === 0) return;
+
+  const valid = screenshots.filter((item) => sanitizeUrl(item?.src, ""));
+  if (valid.length === 0) return;
+
+  const secondary = valid.find((item) => item.role === "secondary");
+  const secImgEl = document.getElementById("secondaryMockupImg");
+  if (secondary && secImgEl) {
+    const safeSecUrl = sanitizeUrl(secondary.src, "");
+    if (safeSecUrl) {
+      secImgEl.src = safeSecUrl;
+      secImgEl.alt = secondary.caption || secondary.label || "شاشة بداية طلباتك بلس";
+    }
+  }
+
+  const primaryScreens = valid.filter((item) => item.role !== "secondary");
+  if (primaryScreens.length > 0) {
+    initPhoneMockups(primaryScreens);
+  }
 }
 
 function renderOffers(offers) {
@@ -455,12 +501,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   initPhoneMockups();
   initScrollAnimations();
 
-  const [offers, videos, restaurants] = await Promise.all([
+  const [offers, videos, restaurants, screenshots] = await Promise.all([
     fetchJson("/content/offers").catch(() => []),
     fetchJson("/content/videos").catch(() => []),
     fetchJson("/content/restaurants").catch(() => []),
+    fetchJson("/content/screenshots").catch(() => []),
   ]);
 
+  applyMockupScreenshots(screenshots);
   renderOffers(offers);
   initTutorials(videos);
   renderRestaurants(restaurants);

@@ -11,6 +11,7 @@ let state = {
   offers: [],
   videos: [],
   restaurants: [],
+  screenshots: [],
 };
 
 const PRESET_LOGOS = new Set([
@@ -19,6 +20,16 @@ const PRESET_LOGOS = new Set([
   "/assets/restaurants/zakour.webp",
   "/assets/restaurants/abo-koko.webp",
   "/assets/restaurants/barakat.webp",
+]);
+
+const PRESET_SCREENSHOTS = new Set([
+  "/assets/screenshots/splash.jpg",
+  "/assets/screenshots/home.jpg",
+  "/assets/screenshots/restaurant-mr-doner.jpg",
+  "/assets/screenshots/restaurant-fararejo.jpg",
+  "/assets/screenshots/dish.jpg",
+  "/assets/screenshots/cart.jpg",
+  "/assets/screenshots/checkout.jpg",
 ]);
 
 function getPassword() {
@@ -62,19 +73,21 @@ function switchTab(tabName) {
 }
 
 async function loadAllAdminData() {
-  const [settings, offers, videos, restaurants] = await Promise.all([
+  const [settings, offers, videos, restaurants, screenshots] = await Promise.all([
     fetchJson("/settings"),
     fetchJson("/content/offers?all=1", { headers: authHeaders() }),
     fetchJson("/content/videos?all=1", { headers: authHeaders() }),
     fetchJson("/content/restaurants?all=1", { headers: authHeaders() }),
+    fetchJson("/content/screenshots?all=1", { headers: authHeaders() }).catch(() => []),
   ]);
 
-  state = { settings, offers, videos, restaurants };
+  state = { settings, offers, videos, restaurants, screenshots };
   populateSettingsForm();
   renderCaptainVideos();
   renderOffersList();
   renderVideosList();
   renderRestaurantsList();
+  renderScreensList();
 }
 
 function populateSettingsForm() {
@@ -276,13 +289,13 @@ function resetVideoUploadUI() {
   setVideoUploadStatus("");
 }
 
-function uploadTutorialVideoFile(file, onProgress) {
+function uploadMultipartFile(endpoint, fieldName, file, fallbackErr, onProgress) {
   return new Promise((resolve, reject) => {
     const formData = new FormData();
-    formData.append("video", file);
+    formData.append(fieldName, file);
 
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/upload/video");
+    xhr.open("POST", endpoint);
     xhr.setRequestHeader("x-admin-password", getPassword());
 
     xhr.upload.addEventListener("progress", (event) => {
@@ -300,16 +313,24 @@ function uploadTutorialVideoFile(file, onProgress) {
       if (xhr.status >= 200 && xhr.status < 300 && data?.url) {
         resolve(data);
       } else {
-        reject(new Error(data?.error || data?.message || "فشل رفع الفيديو"));
+        reject(new Error(data?.error || data?.message || fallbackErr));
       }
     });
 
     xhr.addEventListener("error", () => {
-      reject(new Error("تعذر الاتصال بالخادم أثناء رفع الفيديو"));
+      reject(new Error("تعذر الاتصال بالخادم أثناء الرفع"));
     });
 
     xhr.send(formData);
   });
+}
+
+function uploadTutorialVideoFile(file, onProgress) {
+  return uploadMultipartFile("/api/upload/video", "video", file, "فشل رفع الفيديو", onProgress);
+}
+
+function uploadScreenshotFile(file, onProgress) {
+  return uploadMultipartFile("/api/upload/screenshot", "screenshot", file, "فشل رفع لقطة الشاشة", onProgress);
 }
 
 function resetVideoForm() {
@@ -505,6 +526,150 @@ function renderRestaurantsList() {
         await saveContentArray("restaurants", next, "✅ تم حذف المطعم");
         resetRestaurantForm();
         renderRestaurantsList();
+      }),
+    );
+  });
+}
+
+// ==================== SCREENSHOTS ====================
+function setScreenUploadStatus(text, tone = "neutral") {
+  const statusEl = document.getElementById("screenUploadStatus");
+  if (!statusEl) return;
+  if (!text) {
+    statusEl.textContent = "";
+    statusEl.className = "hidden text-xs font-medium";
+    return;
+  }
+  const toneClass =
+    tone === "success"
+      ? "text-green-700"
+      : tone === "error"
+        ? "text-red-600"
+        : "text-zinc-600";
+  statusEl.textContent = text;
+  statusEl.className = `text-xs font-medium ${toneClass}`;
+}
+
+function resetScreenUploadUI() {
+  const fileEl = document.getElementById("screenFileInput");
+  const btnEl = document.getElementById("uploadScreenBtn");
+  if (fileEl) fileEl.value = "";
+  if (btnEl) btnEl.disabled = false;
+  setScreenUploadStatus("");
+}
+
+function resetScreenForm() {
+  document.getElementById("screenEditIndex").value = "-1";
+  document.getElementById("screenFormTitle").textContent = "إضافة أو تعديل لقطة شاشة";
+  document.getElementById("cancelScreenEditBtn").classList.add("hidden");
+  document.getElementById("screenForm").reset();
+  document.getElementById("screenActive").checked = true;
+  document.getElementById("screenRole").value = "primary";
+  document.getElementById("screenPreset").value = "custom";
+  resetScreenUploadUI();
+}
+
+function renderScreensList() {
+  const listEl = document.getElementById("screensAdminList");
+  if (!listEl) return;
+  if (!Array.isArray(state.screenshots) || state.screenshots.length === 0) {
+    listEl.innerHTML = '<p class="col-span-full text-center py-8 text-zinc-500">لا توجد لقطات شاشة مضافة.</p>';
+    return;
+  }
+
+  listEl.innerHTML = state.screenshots
+    .map((item, idx) => {
+      const safeSrc = sanitizeUrl(item.src, "");
+      const isSecondary = item.role === "secondary";
+      return `
+      <div class="bg-white p-4 rounded-3xl border border-zinc-200 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex gap-3 items-start">
+          ${
+            safeSrc
+              ? `<img src="${escapeHtml(safeSrc)}" alt="${escapeHtml(item.label)}" class="w-14 h-28 rounded-xl object-cover bg-zinc-900 border border-zinc-200 flex-shrink-0">`
+              : '<div class="w-14 h-28 rounded-xl bg-zinc-200 text-zinc-500 flex items-center justify-center text-[10px] flex-shrink-0">لا صورة</div>'
+          }
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isSecondary ? "bg-blue-50 text-[#4458a8]" : "bg-orange-50 text-[#ff661c]"}">${isSecondary ? "الهاتف الجانبي" : "شاشة رئيسية"}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${item.active !== false ? "bg-green-100 text-green-700" : "bg-zinc-200 text-zinc-600"}">${item.active !== false ? "مفعّلة" : "مخفية"}</span>
+            </div>
+            <h3 class="font-bold text-base text-zinc-900 truncate">${escapeHtml(item.label)}</h3>
+            <p class="text-xs text-zinc-600 line-clamp-2">${escapeHtml(item.caption || "")}</p>
+            <p class="text-[11px] font-mono text-zinc-400 truncate" dir="ltr">${escapeHtml(item.src || "")}</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-100">
+          <button type="button" data-screen-edit="${idx}" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-bold">تعديل</button>
+          <button type="button" data-screen-toggle="${idx}" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#4458a8] text-xs font-bold">${item.active !== false ? "إخفاء" : "تفعيل"}</button>
+          ${idx > 0 ? `<button type="button" data-screen-up="${idx}" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-bold" title="تحريك لأعلى">↑</button>` : ""}
+          ${idx < state.screenshots.length - 1 ? `<button type="button" data-screen-down="${idx}" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-bold" title="تحريك لأسفل">↓</button>` : ""}
+          <button type="button" data-screen-del="${idx}" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">حذف</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  listEl.querySelectorAll("[data-screen-edit]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.getAttribute("data-screen-edit"));
+      const item = state.screenshots[idx];
+      if (!item) return;
+      resetScreenUploadUI();
+      document.getElementById("screenEditIndex").value = String(idx);
+      document.getElementById("screenFormTitle").textContent = `تعديل اللقطة: ${item.label}`;
+      document.getElementById("cancelScreenEditBtn").classList.remove("hidden");
+      document.getElementById("screenLabel").value = item.label || "";
+      document.getElementById("screenRole").value = item.role === "secondary" ? "secondary" : "primary";
+      const srcVal = item.src || "";
+      document.getElementById("screenPreset").value = PRESET_SCREENSHOTS.has(srcVal) ? srcVal : "custom";
+      document.getElementById("screenSrc").value = srcVal;
+      document.getElementById("screenCaption").value = item.caption || "";
+      document.getElementById("screenActive").checked = item.active !== false;
+      document.getElementById("screenForm").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  listEl.querySelectorAll("[data-screen-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      runAdminAction(async () => {
+        const idx = Number(btn.getAttribute("data-screen-toggle"));
+        const next = state.screenshots.map((s, i) =>
+          i === idx ? { ...s, active: s.active === false } : s,
+        );
+        await saveContentArray("screenshots", next, "✅ تم تحديث حالة اللقطة");
+        renderScreensList();
+      }),
+    );
+  });
+
+  const moveScreen = (idx, dir) =>
+    runAdminAction(async () => {
+      const target = idx + dir;
+      if (target < 0 || target >= state.screenshots.length) return;
+      const next = [...state.screenshots];
+      [next[idx], next[target]] = [next[target], next[idx]];
+      await saveContentArray("screenshots", next, "✅ تم تحديث ترتيب اللقطات");
+      resetScreenForm();
+      renderScreensList();
+    });
+
+  listEl.querySelectorAll("[data-screen-up]").forEach((btn) => {
+    btn.addEventListener("click", () => moveScreen(Number(btn.getAttribute("data-screen-up")), -1));
+  });
+  listEl.querySelectorAll("[data-screen-down]").forEach((btn) => {
+    btn.addEventListener("click", () => moveScreen(Number(btn.getAttribute("data-screen-down")), 1));
+  });
+
+  listEl.querySelectorAll("[data-screen-del]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      runAdminAction(async () => {
+        if (!confirm("هل تريد حذف هذه اللقطة نهائياً؟")) return;
+        const idx = Number(btn.getAttribute("data-screen-del"));
+        const next = state.screenshots.filter((_, i) => i !== idx);
+        await saveContentArray("screenshots", next, "✅ تم حذف اللقطة");
+        resetScreenForm();
+        renderScreensList();
       }),
     );
   });
@@ -714,6 +879,94 @@ function bindForms() {
       await saveContentArray("restaurants", next, "✅ تم حفظ المطعم بنجاح");
       resetRestaurantForm();
       renderRestaurantsList();
+    });
+  });
+
+  // Screenshots Form & Direct Upload
+  const screenPresetEl = document.getElementById("screenPreset");
+  const screenSrcEl = document.getElementById("screenSrc");
+  screenPresetEl?.addEventListener("change", () => {
+    if (screenPresetEl.value !== "custom") {
+      screenSrcEl.value = screenPresetEl.value;
+    } else {
+      screenSrcEl.focus();
+    }
+  });
+
+  async function performScreenUpload(file) {
+    const btn = document.getElementById("uploadScreenBtn");
+    const fileInput = document.getElementById("screenFileInput");
+    if (btn) btn.disabled = true;
+    setScreenUploadStatus("جاري رفع لقطة الشاشة إلى الخادم...");
+
+    try {
+      const result = await uploadScreenshotFile(file);
+      document.getElementById("screenSrc").value = result.url;
+      document.getElementById("screenPreset").value = "custom";
+      if (fileInput) fileInput.value = "";
+      setScreenUploadStatus(`✅ تم رفع الصورة (${result.url})`, "success");
+      return result;
+    } catch (err) {
+      setScreenUploadStatus("❌ " + (err?.message || "فشل رفع الصورة"), "error");
+      throw err;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  document.getElementById("screenFileInput")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setScreenUploadStatus("");
+      return;
+    }
+    const sizeKb = Math.round(file.size / 1024);
+    setScreenUploadStatus(`الصورة المحددة: ${file.name} (${sizeKb} KB) — اضغط "رفع الصورة الآن" أو "حفظ اللقطة"`);
+  });
+
+  document.getElementById("uploadScreenBtn")?.addEventListener("click", () =>
+    runAdminAction(async () => {
+      const file = document.getElementById("screenFileInput")?.files?.[0];
+      if (!file) {
+        return showToast("يرجى اختيار صورة أولاً (JPG / PNG / WEBP)");
+      }
+      await performScreenUpload(file);
+      showToast("✅ تم رفع الصورة بنجاح، اضغط حفظ اللقطة للاعتماد");
+    }),
+  );
+
+  document.getElementById("cancelScreenEditBtn")?.addEventListener("click", resetScreenForm);
+  document.getElementById("screenForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    runAdminAction(async () => {
+      const pendingFile = document.getElementById("screenFileInput")?.files?.[0];
+      if (pendingFile) {
+        await performScreenUpload(pendingFile);
+      }
+
+      const src = document.getElementById("screenSrc").value.trim();
+      if (!src) {
+        showToast("يرجى رفع صورة أو اختيار/إدخال رابط الصورة أولاً");
+        return;
+      }
+
+      const idx = Number(document.getElementById("screenEditIndex").value);
+      const existing = idx >= 0 ? state.screenshots[idx] : null;
+      const item = {
+        id: existing?.id || `screen-${Date.now()}`,
+        role: document.getElementById("screenRole").value === "secondary" ? "secondary" : "primary",
+        label: document.getElementById("screenLabel").value.trim(),
+        caption: document.getElementById("screenCaption").value.trim(),
+        src,
+        active: document.getElementById("screenActive").checked,
+      };
+      const next =
+        idx >= 0
+          ? state.screenshots.map((s, i) => (i === idx ? item : s))
+          : [...state.screenshots, item];
+      await saveContentArray("screenshots", next, "✅ تم حفظ لقطة الشاشة بنجاح");
+      resetScreenForm();
+      renderScreensList();
     });
   });
 }
