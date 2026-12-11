@@ -120,12 +120,15 @@ test("Finding 3 & 4 & 7: No admin123 fallback, login rate limit, private chat ID
   assert.ok(malformedRes.json?.error);
   assert.doesNotMatch(malformedRes.text, /SyntaxError|node_modules|talabatuk-plus-web/);
 
-  // Login rate limit triggers 429 after maxAttempts
+  // Login rate limit triggers 429 after maxAttempts AND cannot be bypassed via spoofed X-Forwarded-For by default
   for (let i = 0; i < 3; i++) {
     const attempt = await sendJsonRequest(server, {
       method: "POST",
       urlPath: "/api/login",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": `203.0.113.${i + 10}`,
+      },
       body: JSON.stringify({ password: "wrong-password" }),
     });
     assert.equal(attempt.status, 401);
@@ -133,7 +136,10 @@ test("Finding 3 & 4 & 7: No admin123 fallback, login rate limit, private chat ID
   const blockedAttempt = await sendJsonRequest(server, {
     method: "POST",
     urlPath: "/api/login",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Forwarded-For": "203.0.113.99",
+    },
     body: JSON.stringify({ password: "strong-test-password" }),
   });
   assert.equal(blockedAttempt.status, 429);
@@ -293,4 +299,56 @@ test("Finding 1, 2, 6: /api/join enforces structured driver validation, rate lim
     body: JSON.stringify(validPayload),
   });
   assert.equal(rateLimitedRes.status, 429);
+});
+
+test("VPS UPLOADS_DIR stores and serves uploaded screenshots outside publicDir", async (t) => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "talabatuk-uploads-dir-"));
+  const dataDir = path.join(tmpDir, "data");
+  const publicDir = path.join(tmpDir, "public");
+  const uploadsDir = path.join(tmpDir, "external-uploads");
+  fs.mkdirSync(dataDir, { recursive: true });
+  fs.mkdirSync(publicDir, { recursive: true });
+
+  const app = createApp({
+    dataDir,
+    publicDir,
+    uploadsDir,
+    botToken: "",
+    adminPassword: "vps-secret-password",
+  });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, "127.0.0.1", () => resolve(s));
+  });
+  t.after(() => {
+    server.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  const boundary = "----TalabatukVpsUpload";
+  const pngBuf = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+  const body = Buffer.concat([
+    Buffer.from(
+      `--${boundary}\r\nContent-Disposition: form-data; name="screenshot"; filename="vps.png"\r\nContent-Type: image/png\r\n\r\n`,
+      "utf8",
+    ),
+    pngBuf,
+    Buffer.from(`\r\n--${boundary}--\r\n`, "utf8"),
+  ]);
+
+  const uploadRes = await sendJsonRequest(server, {
+    method: "POST",
+    urlPath: "/api/upload/screenshot",
+    headers: {
+      "x-admin-password": "vps-secret-password",
+      "Content-Type": `multipart/form-data; boundary=${boundary}`,
+      "Content-Length": body.length,
+    },
+    body,
+  });
+  assert.equal(uploadRes.status, 200);
+  assert.match(uploadRes.json?.url, /^\/uploads\/screenshots\/screen-[a-z0-9-]+\.png$/);
+  assert.equal(fs.existsSync(path.join(uploadsDir, "screenshots", uploadRes.json.filename)), true);
+
+  const served = await sendJsonRequest(server, { urlPath: uploadRes.json.url });
+  assert.equal(served.status, 200);
 });

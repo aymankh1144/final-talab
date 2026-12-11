@@ -27,9 +27,24 @@ const { createMediaUploadMiddlewares } = require("./lib/upload");
 const defaultFetchFn = (...args) =>
   import("node-fetch").then(({ default: fetch }) => fetch(...args));
 
+function resolveTrustProxy(explicitOption) {
+  if (explicitOption !== undefined) return explicitOption;
+  const raw = String(process.env.TRUST_PROXY ?? "").trim().toLowerCase();
+  if (!raw || raw === "0" || raw === "false") return false;
+  if (raw === "true") return true;
+  if (/^\d+$/.test(raw)) return Number(raw);
+  return false;
+}
+
 function createApp(options = {}) {
-  const dataDir = options.dataDir || path.join(__dirname, "data");
+  const dataDir =
+    options.dataDir || process.env.DATA_DIR || path.join(__dirname, "data");
   const publicDir = options.publicDir || path.join(__dirname, "public");
+  const uploadsDir = options.uploadsDir || process.env.UPLOADS_DIR || "";
+  const videosUrlPrefix = uploadsDir ? "/uploads/videos" : "/assets/videos";
+  const screenshotsUrlPrefix = uploadsDir
+    ? "/uploads/screenshots"
+    : "/assets/screenshots";
   const botToken =
     options.botToken !== undefined ? options.botToken : process.env.BOT_TOKEN;
   const adminPassword = resolveAdminPassword(options.adminPassword);
@@ -42,13 +57,20 @@ function createApp(options = {}) {
   }
 
   const app = express();
-  app.set("trust proxy", options.trustProxy !== undefined ? options.trustProxy : 1);
+  app.set("trust proxy", resolveTrustProxy(options.trustProxy));
   app.use(cors());
   app.use(express.json({ limit: "2mb" }));
 
   const settingsFile = path.join(dataDir, "settings.json");
   const { handleVideoUpload, handleScreenshotUpload } = createMediaUploadMiddlewares(
-    publicDir,
+    {
+      videosDir: uploadsDir
+        ? path.join(uploadsDir, "videos")
+        : path.join(publicDir, "assets", "videos"),
+      screenshotsDir: uploadsDir
+        ? path.join(uploadsDir, "screenshots")
+        : path.join(publicDir, "assets", "screenshots"),
+    },
     options,
   );
 
@@ -130,6 +152,9 @@ function createApp(options = {}) {
   app.get("/info", (req, res) => res.redirect(301, "/captain/info"));
   app.get("/success", (req, res) => res.redirect(301, "/captain/success"));
 
+  if (uploadsDir) {
+    app.use("/uploads", express.static(uploadsDir));
+  }
   app.use(express.static(publicDir));
 
   // ======================= Auth & Settings API =======================
@@ -236,7 +261,7 @@ function createApp(options = {}) {
     }
     return res.json({
       success: true,
-      url: `/assets/videos/${req.file.filename}`,
+      url: `${videosUrlPrefix}/${req.file.filename}`,
       filename: req.file.filename,
       size: req.file.size,
     });
@@ -252,7 +277,7 @@ function createApp(options = {}) {
       }
       return res.json({
         success: true,
-        url: `/assets/screenshots/${req.file.filename}`,
+        url: `${screenshotsUrlPrefix}/${req.file.filename}`,
         filename: req.file.filename,
         size: req.file.size,
       });
