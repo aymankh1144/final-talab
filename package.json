@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "lint": "node --check server.js lib/rate-limit.js lib/storage.js lib/telegram.js lib/upload.js lib/validation.js public/js/config.js public/js/layout.js public/js/home.js public/js/video-player.js public/js/partner-join.js public/js/captain-home.js public/js/captain-info.js public/js/captain-join.js public/js/admin-shared.js public/js/admin-settings.js public/js/admin-sections.js public/js/admin.js"
   },
   "keywords": [
     "talabatuk-plus",

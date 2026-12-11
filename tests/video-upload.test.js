@@ -195,8 +195,12 @@ test("Admin UI exposes video file upload controls and logo containers use compac
     path.resolve(__dirname, "../public/admin/index.html"),
     "utf8",
   );
-  const adminJs = fs.readFileSync(
-    path.resolve(__dirname, "../public/js/admin.js"),
+  const adminSharedJs = fs.readFileSync(
+    path.resolve(__dirname, "../public/js/admin-shared.js"),
+    "utf8",
+  );
+  const adminSectionsJs = fs.readFileSync(
+    path.resolve(__dirname, "../public/js/admin-sections.js"),
     "utf8",
   );
   const indexHtml = fs.readFileSync(
@@ -215,8 +219,8 @@ test("Admin UI exposes video file upload controls and logo containers use compac
   assert.match(adminHtml, /id="videoFileInput"/);
   assert.match(adminHtml, /id="uploadVideoBtn"/);
   assert.match(adminHtml, /id="videoUploadProgressBar"/);
-  assert.match(adminJs, /\/api\/upload\/video/);
-  assert.match(adminJs, /x-admin-password/);
+  assert.match(adminSectionsJs, /\/api\/upload\/video/);
+  assert.match(adminSharedJs, /x-admin-password/);
 
   assert.match(indexHtml, /id="restaurantsViewport"/);
   assert.match(indexHtml, /overflow-x-auto/);

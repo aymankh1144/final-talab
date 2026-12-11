@@ -1,5 +1,10 @@
 export const API_BASE = "/api";
 
+export const SITE_DEFAULTS = {
+  whatsappNumber: "963985377283",
+  captainDepositAmount: "350 ألف ليرة",
+};
+
 const HTML_ESCAPE_MAP = {
   "&": "&amp;",
   "<": "&lt;",

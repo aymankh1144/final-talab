@@ -1,8 +1,8 @@
-import { fetchJson } from "./config.js";
+import { fetchJson, SITE_DEFAULTS } from "./config.js";
 import { initLayout } from "./layout.js";
 
 function buildWhatsappPartnerHref(whatsappNumber, payload) {
-  const num = String(whatsappNumber || "963985377283").replace(/[^0-9]/g, "");
+  const num = String(whatsappNumber || SITE_DEFAULTS.whatsappNumber).replace(/[^0-9]/g, "");
   const text = payload
     ? `مرحباً فريق طلباتك بلس، أرغب بانضمام مطعم/متجر: ${payload.restaurantName} (${payload.area}) - ${payload.phone}`
     : "مرحباً فريق طلباتك بلس، أرغب بالانضمام كمطعم/متجر شريك.";
@@ -46,6 +46,15 @@ async function initPartnerJoin() {
       businessType: String(fd.get("businessType") || "").trim(),
       notes: String(fd.get("notes") || "").trim(),
     };
+
+    const normalizedPhone = payload.phone.replace(/[\s-]+/g, "");
+    if (!/^\+?\d{8,15}$/.test(normalizedPhone)) {
+      if (errorBox) {
+        errorBox.textContent = "يرجى إدخال رقم هاتف أو واتساب صحيح (8 إلى 15 رقماً).";
+        errorBox.classList.remove("hidden");
+      }
+      return;
+    }
 
     if (submitBtn) {
       submitBtn.disabled = true;

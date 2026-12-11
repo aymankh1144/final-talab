@@ -290,6 +290,7 @@ test("Home and Admin UI wire screenshots management cleanly", () => {
   const homeJs = fs.readFileSync(path.resolve(__dirname, "../public/js/home.js"), "utf8");
   const adminHtml = fs.readFileSync(path.resolve(__dirname, "../public/admin/index.html"), "utf8");
   const adminJs = fs.readFileSync(path.resolve(__dirname, "../public/js/admin.js"), "utf8");
+  const adminSectionsJs = fs.readFileSync(path.resolve(__dirname, "../public/js/admin-sections.js"), "utf8");
 
   assert.match(indexHtml, /id="secondaryMockupImg"/);
   assert.match(homeJs, /\/content\/screenshots/);
@@ -303,5 +304,5 @@ test("Home and Admin UI wire screenshots management cleanly", () => {
   assert.match(adminHtml, /id="screensAdminList"/);
 
   assert.match(adminJs, /\/content\/screenshots\?all=1/);
-  assert.match(adminJs, /\/api\/upload\/screenshot/);
+  assert.match(adminSectionsJs, /\/api\/upload\/screenshot/);
 });

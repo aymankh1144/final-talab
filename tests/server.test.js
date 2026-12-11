@@ -187,20 +187,33 @@ test("server routes, host-based routing, auth guards, content CRUD, and safe Tel
   assert.equal(partnerNoBot.status, 503);
   assert.equal(partnerNoBot.json.ok, false);
 
-  // 8. Driver join accepts text-only message (without photo uploads) and rejects empty message
-  const driverMissingMessage = await request(server, {
+  // 8. Driver join validates structured driver fields and returns 503 when BOT_TOKEN is unset
+  const driverMissingFields = await request(server, {
     method: "POST",
     urlPath: "/api/join",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: "" }),
+    body: JSON.stringify({ name: "أحمد", phone: "12" }),
   });
-  assert.equal(driverMissingMessage.status, 400);
+  assert.equal(driverMissingFields.status, 400);
 
   const driverNoBot = await request(server, {
     method: "POST",
     urlPath: "/api/join",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: "طلب انضمام كابتن" }),
+    body: JSON.stringify({
+      name: "أحمد محمد",
+      phone: "0987654321",
+      nationalId: "02010203045",
+      age: "25",
+      governorate: "حلب",
+      address: "الجميلية",
+      educationLevel: "جامعة",
+      vehicleType: "دراجة نارية",
+      isNumbered: "نعم",
+      previousExperience: "لا",
+      aleppKnowledge: "نعم",
+      fundConfirm: true,
+    }),
   });
   assert.equal(driverNoBot.status, 503);
   assert.equal(driverNoBot.json.ok, false);

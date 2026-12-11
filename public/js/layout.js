@@ -1,13 +1,12 @@
-import { fetchJson, sanitizeUrl } from "./config.js";
+import { fetchJson, sanitizeUrl, SITE_DEFAULTS } from "./config.js";
 
 const DEFAULT_SOCIAL = {
   facebookUrl: "https://www.facebook.com/profile.php?id=61585790864059&locale=ar_AR",
   instagramUrl: "https://www.instagram.com/talabatuk.plus/",
-  whatsappNumber: "963985377283",
+  whatsappNumber: SITE_DEFAULTS.whatsappNumber,
   whatsappGroupUrl: "https://whatsapp.com/channel/0029Vb71vRFId7nJArfNvQ1A",
   appStoreUrl: "https://apps.apple.com/us/app/talabatuk-plus/id6759189465",
   googlePlayUrl: "https://play.google.com/store/apps/details?id=com.talabatukplus.user",
-  apkUrl: "https://talabatukplus.com/downloads/talapatuk-plus-user.apk",
 };
 
 function renderNavbarHtml(activeSection) {

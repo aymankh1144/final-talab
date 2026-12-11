@@ -156,31 +156,86 @@ test("Finding 1: theme.css uses overflow-x: clip and layout.js applies sticky cl
   }
 });
 
-test("Finding 2: admin.js resets edit forms on delete and wraps mutations with error handling", () => {
-  const adminSrc = fs.readFileSync(
-    path.resolve(__dirname, "../public/js/admin.js"),
-    "utf8",
-  );
-  assert.match(adminSrc, /async function runAdminAction\([\s\S]*?try\s*\{[\s\S]*?catch\s*\(/);
+test("Finding 2: admin CRUD manager resets edit form on delete and runAdminAction catches errors cleanly", async () => {
+  const { createContentCrudManager, runAdminAction } = await import("../public/js/admin-shared.js");
 
-  const delOfferSection = adminSrc.slice(
-    adminSrc.indexOf("data-offer-del"),
-    adminSrc.indexOf("// ==================== VIDEOS"),
-  );
-  assert.match(delOfferSection, /resetOfferForm\(\)/);
-  assert.match(delOfferSection, /runAdminAction\(/);
+  const toastEl = { textContent: "", classList: { add() {}, remove() {} } };
+  const editIndexEl = { value: "0" };
+  const formTitleEl = { textContent: "تعديل" };
+  const cancelBtnEl = { classList: { hidden: false, add() { this.hidden = true; }, remove() { this.hidden = false; } } };
+  let formResetCount = 0;
+  const formEl = { reset() { formResetCount += 1; }, addEventListener() {} };
+  const activeCheckboxEl = { checked: false };
+  let delBtnHandler = null;
+  const delBtn = {
+    getAttribute() { return "0"; },
+    addEventListener(ev, fn) { if (ev === "click") delBtnHandler = fn; },
+  };
+  const listEl = {
+    innerHTML: "",
+    querySelectorAll(sel) {
+      return sel === "[data-crud-del]" ? [delBtn] : [];
+    },
+  };
 
-  const delVideoSection = adminSrc.slice(
-    adminSrc.indexOf("data-vid-del"),
-    adminSrc.indexOf("// ==================== RESTAURANTS"),
-  );
-  assert.match(delVideoSection, /resetVideoForm\(\)/);
-  assert.match(delVideoSection, /runAdminAction\(/);
+  const elements = {
+    toastBanner: toastEl,
+    testEditIndex: editIndexEl,
+    testFormTitle: formTitleEl,
+    testCancelBtn: cancelBtnEl,
+    testForm: formEl,
+    testActive: activeCheckboxEl,
+    testList: listEl,
+  };
 
-  const delRestSection = adminSrc.slice(
-    adminSrc.indexOf("data-rest-del"),
-    adminSrc.indexOf("function bindForms"),
-  );
-  assert.match(delRestSection, /resetRestaurantForm\(\)/);
-  assert.match(delRestSection, /runAdminAction\(/);
+  const prevDoc = globalThis.document;
+  const prevFetch = globalThis.fetch;
+  const prevConfirm = globalThis.confirm;
+  const prevSession = globalThis.sessionStorage;
+
+  globalThis.document = { getElementById: (id) => elements[id] || null };
+  globalThis.confirm = () => true;
+  globalThis.sessionStorage = { getItem: () => "pass" };
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ success: true }) });
+
+  try {
+    await runAdminAction(async () => {
+      throw new Error("boom");
+    });
+    assert.match(toastEl.textContent, /boom/);
+
+    const state = { offers: [{ id: "o1", title: "A" }] };
+    const crud = createContentCrudManager({
+      state,
+      type: "offers",
+      listElId: "testList",
+      formId: "testForm",
+      editIndexId: "testEditIndex",
+      formTitleId: "testFormTitle",
+      cancelBtnId: "testCancelBtn",
+      activeCheckboxId: "testActive",
+      addTitle: "إضافة",
+      editTitlePrefix: "تعديل",
+      emptyMessage: "فارغ",
+      confirmDeleteMessage: "حذف؟",
+      messages: { saved: "ok", toggled: "ok", deleted: "deleted" },
+      renderCard: (item) => `<div>${item.title}</div>`,
+      fillForm: () => {},
+      readForm: () => ({}),
+    });
+
+    crud.renderList();
+    assert.ok(delBtnHandler, "Delete listener must be attached");
+    await delBtnHandler();
+    assert.equal(state.offers.length, 0);
+    assert.equal(editIndexEl.value, "-1");
+    assert.equal(formResetCount, 1);
+    assert.equal(cancelBtnEl.classList.hidden, true);
+    assert.equal(activeCheckboxEl.checked, true);
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.fetch = prevFetch;
+    globalThis.confirm = prevConfirm;
+    globalThis.sessionStorage = prevSession;
+  }
 });
